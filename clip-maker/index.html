@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ป้ายยา คลิปเมกเกอร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Kanit:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ground:#eaf1ec;--panel:#fff;--ink:#12281f;--soft:#567065;--line:#d3dfd7;--green:#0b6b4b;--green-d:#084f38;--gold:#ffb800;--red:#c4321c;--ui:"Anuphan","Leelawadee UI",Tahoma,sans-serif;--head:"Kanit","Leelawadee UI",Tahoma,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.6 var(--ui)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{max-width:1120px;margin:auto;padding:22px 24px 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font:800 26px/1.3 var(--head);background:var(--gold);padding:3px 18px 3px 30px;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%)}
+header p{margin:0;color:var(--soft);flex:1;min-width:200px}
+main{max-width:1120px;margin:auto;padding:12px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,34vw,350px);gap:clamp(18px,3vw,36px);align-items:start}
+section{background:var(--panel);border-radius:18px;padding:22px 24px;margin-bottom:16px}
+h2{font:600 20px/1.4 var(--head);margin:0 0 14px;display:flex;gap:10px;align-items:center}
+h2 i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+label.f{display:block;font-weight:600;margin:14px 0 5px}
+label.f small,.hint{font-weight:400;color:var(--soft);font-size:14px}
+.hint{margin:6px 0 0}
+input[type=text],input[type=number],textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 13px;background:#fbfdfc}
+input:focus,textarea:focus{border-color:var(--green);outline:0;box-shadow:0 0 0 3px #0b6b4b26}
+textarea{resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>input[type=text]{flex:1;min-width:160px}
+.points input{margin-bottom:8px}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.rec{background:var(--red);border-color:var(--red);color:#fff}
+.link{border:0;background:none;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:4px}
+.chip{border:1.5px dashed #a9c0b3;background:none;border-radius:99px;padding:3px 13px;font-size:14px}
+.chip:hover{border-style:solid;background:var(--ground)}
+.drop{display:block;border:2px dashed #9db8a9;border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;background:#f5faf7}
+.drop:hover,.drop.on{border-color:var(--green);background:#e4f3ea}
+.drop b{display:block;font:600 18px/1.5 var(--head)}
+.drop span{color:var(--soft);font-size:14px}
+.drop:focus-within{outline:3px solid var(--gold)}
+.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#thumbs{display:flex;gap:10px;flex-wrap:wrap}
+#thumbs:not(:empty){margin-top:14px}
+.th{width:84px}
+.th canvas{width:84px;height:104px;border-radius:10px;display:block;background:#ccc}
+.th div{display:flex;justify-content:space-between;margin-top:3px}
+.th button{border:0;background:none;width:27px;height:28px;border-radius:7px;font-size:15px;padding:0}
+.th button:hover{background:var(--ground)}
+.th button:disabled{opacity:.25}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts label{cursor:pointer}
+.opts span{display:block;border:1.5px solid var(--line);border-radius:10px;padding:7px 14px;font-weight:500}
+.opts input:checked+span{border-color:var(--green);background:#e0f1e7;color:var(--green-d);font-weight:700}
+.opts input:focus-visible+span{outline:3px solid var(--gold)}
+#themes span{font:600 16px/1.5 var(--head);padding:12px 18px;border:0;box-shadow:inset 0 0 0 1px #0002}
+#themes input:checked+span{outline:3px solid var(--ink);outline-offset:2px}
+#script{background:#f5faf7;border-radius:10px;padding:12px 15px;margin:0 0 10px;font-size:17px;white-space:pre-line}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:18px}
+.check input{width:20px;height:20px;accent-color:var(--green);margin-top:3px;flex:none}
+aside{position:sticky;top:16px}
+.phone{background:var(--ink);padding:9px;border-radius:32px;width:min(100%,calc((100vh - 220px)*.5625 + 18px));min-width:230px;margin:auto}
+.phone canvas{display:block;width:100%;border-radius:24px;aspect-ratio:9/16;background:#222}
+.ctl{display:flex;gap:10px;align-items:center;margin:12px 0}
+.ctl input{flex:1;min-width:0;accent-color:var(--green)}
+.ctl output{font-variant-numeric:tabular-nums;font-size:14px;color:var(--soft)}
+.go{width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;font:600 21px/1.4 var(--head);padding:14px}
+.go:hover{background:var(--green-d)}
+#msg{color:var(--red);font-weight:600;margin:10px 0 0;text-align:center}
+#msg:empty{display:none}
+dialog{border:0;border-radius:20px;padding:26px;width:min(740px,calc(100vw - 32px));color:var(--ink)}
+dialog::backdrop{background:#0b1c15cc}
+dialog h2{font-size:24px}
+progress{width:100%;height:14px;accent-color:var(--green)}
+.done{display:grid;grid-template-columns:220px 1fr;gap:24px}
+.done video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000}
+a.go{display:block;text-align:center;text-decoration:none;margin-bottom:14px}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr);padding:12px 16px 40px}header{padding:18px 16px 6px}aside{position:static}.phone{width:270px}}
+@media(max-width:560px){.two,.done{grid-template-columns:minmax(0,1fr)}.done video{max-width:200px;margin:auto}section{padding:18px 16px}}
+#cats{margin-bottom:14px}
+#prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.prod{display:flex;flex-direction:column;gap:3px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:#fbfdfc;padding:12px 14px;line-height:1.5}
+.prod:hover{border-color:var(--green)}
+.prod[aria-pressed=true]{border-color:var(--green);background:#e0f1e7}
+.prod b{font:600 17px/1.45 var(--head)}
+.prod small{color:var(--soft);font-size:14px}
+.prod em{font-style:normal;font-weight:700;color:var(--green-d);font-size:14px}
+.prod{display:grid;grid-template-columns:72px 1fr;gap:0 12px;align-items:center}
+.prod canvas{width:72px;height:72px;border-radius:10px;grid-row:1/9;align-self:start}
+.prod>:not(canvas){grid-column:2}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0 8px}
+.calc label{font-size:14px;font-weight:600}
+.money{font:600 19px/1.5 var(--head);color:var(--green-d)}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;color:var(--green);padding:6px 0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td input{width:92px!important;padding:5px 8px!important;text-align:right}
+#picked{background:#fff6da;border-radius:12px;padding:14px 16px;margin-top:14px}
+#picked p{margin:0 0 8px}
+#picked .btn{white-space:normal;text-align:left;max-width:100%}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ป้ายยา</div>
+  <p>ใส่รูปกับราคา แล้วได้คลิปแนวตั้งพร้อมลง</p>
+  <button class="link" id="demo">ลองดูตัวอย่าง</button>
+  <button class="link" id="reset">เริ่มใหม่</button>
+</header>
+<main>
+<div>
+  <section>
+    <h2>เลือกจากสินค้ายอดนิยม</h2>
+    <div class="opts" id="cats" role="radiogroup" aria-label="กลุ่มสินค้า"></div>
+    <div id="prods"></div>
+    <div id="picked" role="status" hidden><p id="shots"></p><p id="need"></p><button class="btn" id="copyKey"></button>
+      <div class="calc"><label>ราคา (บาท)<input type="number" id="cP" min="0"></label><label>ค่านายหน้า (%)<input type="number" id="cR" min="0" max="80"></label><label>ขายได้ต่อเดือน<input type="number" id="cN" min="0" value="30"></label></div>
+      <div class="money" id="cOut"></div><p class="hint" id="cNote"></p></div>
+    <details id="inc"><summary>เทียบรายได้ทุกสินค้า และจดเงินที่ได้รับจริง</summary><div class="tbl"><table><thead><tr><th>สินค้า</th><th>ต่อชิ้น</th><th>ขาย 10 ชิ้น</th><th>ขาย 100 ชิ้น</th><th>ค่านายหน้า</th><th>ได้รับจริง</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><th colspan="5">รวมที่ได้รับจริง</th><th id="sum"></th></tr></tfoot></table></div>
+    <p class="hint">หน่วยเป็นบาท คิดจากราคาต่ำสุด ก่อนหักภาษีและไม่รวมออเดอร์ที่ยกเลิก เครื่องหมาย ~ คืออัตราประมาณการตามกลุ่ม ยอดที่จดเก็บไว้ในเบราว์เซอร์เครื่องนี้</p></details>
+    <p class="hint">อันดับจาก FastMoss กันยายน 2569 ราคาและค่านายหน้าเปลี่ยนได้ เช็กในแอปก่อนโพสต์ มีสินค้าเองอยู่แล้วข้ามส่วนนี้ได้</p>
+  </section>
+  <section>
+    <h2><i>1</i>รูปหรือคลิปสินค้า</h2>
+    <label class="drop" id="drop"><input class="sr" type="file" id="files" accept="image/*,video/*" multiple>
+      <b>ลากไฟล์มาวาง หรือกดเพื่อเลือก</b><span>แนะนำ 3–5 ไฟล์ ใช้รูปที่ถ่ายเองหรือได้รับอนุญาต</span></label>
+    <div id="thumbs"></div>
+    <p class="hint" id="fileMsg" role="status"></p>
+  </section>
+  <section>
+    <h2><i>2</i>ข้อมูลสินค้า</h2>
+    <label class="f" for="name" style="margin-top:0">ชื่อสินค้า</label>
+    <input type="text" id="name" maxlength="50" placeholder="เช่น แก้วเก็บความเย็น">
+    <div class="two">
+      <div><label class="f" for="price">ราคาขาย (บาท)</label><input type="number" id="price" min="0" placeholder="199"></div>
+      <div><label class="f" for="old">ราคาเต็ม <small>ถ้ามีส่วนลด</small></label><input type="number" id="old" min="0" placeholder="390"></div>
+    </div>
+    <label class="f" for="p0">จุดเด่น <small>สั้น ๆ ข้อละบรรทัด</small></label>
+    <div class="points">
+      <input type="text" id="p0" maxlength="45" placeholder="เช่น เก็บความเย็นได้ทั้งวัน">
+      <input type="text" id="p1" maxlength="45" aria-label="จุดเด่นข้อ 2">
+      <input type="text" id="p2" maxlength="45" aria-label="จุดเด่นข้อ 3">
+    </div>
+    <div class="row" id="chips"></div>
+    <label class="f" for="hook">คำเปิดคลิป <small>ช่วง 3 วินาทีแรก แก้เองได้</small></label>
+    <div class="row"><input type="text" id="hook" maxlength="70"><button class="btn" id="shuffle">สุ่มคำใหม่</button></div>
+  </section>
+  <section>
+    <h2><i>3</i>สไตล์และเสียง</h2>
+    <div class="opts" id="themes" role="radiogroup" aria-label="สไตล์"></div>
+    <div class="f" style="font-weight:600;margin:18px 0 6px">ความเร็ว</div>
+    <div class="opts" id="speeds" role="radiogroup" aria-label="ความเร็ว"></div>
+    <div style="font-weight:600;margin:18px 0 6px">เพลงประกอบ</div>
+    <div class="opts" id="musics" role="radiogroup" aria-label="เพลงประกอบ"></div>
+    <p class="hint">โปรแกรมแต่งเพลงเอง จึงไม่ติดลิขสิทธิ์</p>
+    <div style="font-weight:600;margin:18px 0 6px">เสียงพูด <small class="hint">ไม่ใส่ก็ได้</small></div>
+    <p id="script"></p>
+    <div class="row">
+      <button class="btn" id="rec">อัดเสียงตามบทนี้</button>
+      <button class="btn" id="voicePick">เลือกไฟล์เสียง</button><input type="file" id="voiceFile" accept="audio/*" hidden>
+      <button class="link" id="voiceDel" hidden>ลบเสียงพูด</button>
+    </div>
+    <p class="hint" id="voiceMsg" role="status"></p>
+    <label class="check"><input type="checkbox" id="ad" checked><span>แสดงป้าย “โฆษณา” ในคลิปและแคปชัน<br><small class="hint">บอกคนดูว่าคุณได้ค่านายหน้า และอย่าลืมเปิดตัวเลือกเปิดเผยเนื้อหาในแอปตอนโพสต์</small></span></label>
+  </section>
+</div>
+<aside>
+  <div class="phone"><canvas id="cv" width="1080" height="1920" aria-label="ตัวอย่างคลิป"></canvas></div>
+  <div class="ctl"><button class="btn" id="play">เล่น</button><input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="ตำแหน่งในคลิป"><output id="time"></output></div>
+  <button class="go" id="make">สร้างคลิป</button>
+  <p id="msg" role="alert"></p>
+</aside>
+</main>
+
+<dialog id="busy"><h2>กำลังสร้างคลิป</h2><progress id="prog" max="1" value="0"></progress>
+  <p>เปิดหน้านี้ค้างไว้จนเสร็จ ใช้เวลาเท่าความยาวคลิป</p><button class="btn" id="cancel">ยกเลิก</button></dialog>
+<dialog id="done"><h2>คลิปเสร็จแล้ว</h2><div class="done"><video id="out" controls playsinline></video><div>
+  <a class="go" id="dl">บันทึกคลิป</a>
+  <label class="f" for="cap">แคปชันพร้อมแฮชแท็ก</label><textarea id="cap" rows="9"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn" id="copy">คัดลอกแคปชัน</button><button class="btn" id="close">กลับไปแก้คลิป</button></div>
+  <p class="hint" id="fmt"></p></div></div></dialog>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id), W=1080, H=1920;
+const cv=$('cv'), g=cv.getContext('2d');
+const FONT='Kanit,"Leelawadee UI",Tahoma,sans-serif';
+const THEMES=[
+ {n:'ดาวเรือง',a:'#ffb800',ai:'#1c1600',b:'#12281f',bi:'#ffffff',s:'block'},
+ {n:'แดงลดแรง',a:'#e3260f',ai:'#ffffff',b:'#ffe14a',bi:'#5a0d00',s:'block'},
+ {n:'สะอาดตา',a:'#ffffff',ai:'#12281f',b:'#0b6b4b',bi:'#ffffff',s:'card'},
+ {n:'หวานพีช',a:'#ffd3c7',ai:'#6b1f2e',b:'#b8324f',bi:'#ffffff',s:'card'},
+ {n:'ตัวหนาขอบดำ',a:'#c8ff3d',ai:'#101010',b:'#101010',bi:'#c8ff3d',s:'stroke'}];
+const SPEEDS=[{n:'เร็ว',v:.8},{n:'ปกติ',v:1},{n:'ช้า',v:1.35}];
+const MUSICS=[{n:'สดใส',bpm:116,ch:[[60,64,67],[67,71,74],[69,72,76],[65,69,72]],w:'triangle',d:1},
+ {n:'ชิล ๆ',bpm:84,ch:[[57,60,64,67],[62,65,69,72],[55,59,62,65],[60,64,67,71]],w:'sine',d:.5},
+ {n:'ตื่นเต้น',bpm:132,ch:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],w:'sawtooth',d:1.2},{n:'ไม่ใส่เพลง'}];
+const CHIPS=['ใช้งานง่าย','พกพาสะดวก','เก็บเงินปลายทาง','ส่งฟรี','มีรับประกัน'];
+const HOOKS=[
+ d=>`กำลังหา${d.n}อยู่ใช่ไหม?`, d=>`อย่าเพิ่งซื้อ${d.n} ถ้ายังไม่ดูคลิปนี้`,
+ d=>d.p?`งบ ${d.p} บาท ได้${d.n}แบบไหน?`:`${d.n}แบบไหนน่าซื้อ?`,
+ d=>d.k>1?`${d.k} จุดเด่นของ${d.n}ที่ควรรู้`:`รู้จัก${d.n}ตัวนี้หรือยัง?`,
+ d=>`หยุดก่อน! ใครอยากได้${d.n}มาดูทางนี้`];
+const FIELDS=['name','price','old','p0','p1','p2','hook'];
+
+let media=[], voice=null, theme=0, speed=1, music=0, hookI=0, hookAuto=true;
+let T=0, run=null, ac=null, exporting=false, mid=0;
+const val=id=>$(id).value.trim();
+const baht=v=>Number(v).toLocaleString('th-TH');
+const points=()=>['p0','p1','p2'].map(val).filter(Boolean);
+const price=()=>Number(val('price'))>0?Number(val('price')):0;
+const oldP=()=>{const o=Number(val('old'));return price()&&o>price()?o:0};
+
+/* ---------- เนื้อเรื่อง ---------- */
+function autoHook(){ if(hookAuto) $('hook').value=HOOKS[hookI%HOOKS.length]({n:val('name')||'สินค้านี้',p:price()?baht(price()):'',k:points().length}); }
+function scenes(){
+  const l=[{k:'hook',d:2.8}];
+  points().forEach((t,i)=>l.push({k:'point',t,i,d:2.5}));
+  if(price()) l.push({k:'price',d:3});
+  l.push({k:'cta',d:2.8});
+  const base=l.reduce((s,x)=>s+x.d,0);
+  const m=Math.max(SPEEDS[speed].v, voice?(voice.duration+.5)/base:0);
+  let s=0; l.forEach(x=>{x.d*=m;x.s=s;s+=x.d}); l.total=s; return l;
+}
+function script(){
+  const o=[val('hook')]; if(val('name'))o.push('นี่คือ'+val('name')); o.push(...points());
+  if(price())o.push(oldP()?`จากราคา ${baht(oldP())} บาท เหลือ ${baht(price())} บาท`:`ราคา ${baht(price())} บาท`);
+  o.push('สนใจกดดูที่ตะกร้าได้เลย'); return o.filter(Boolean).join('\n');
+}
+function caption(){
+  const tag=val('name').replace(/[^\p{L}\p{M}\p{N}]/gu,'');
+  return [val('hook'),'',...points().map(p=>'✅ '+p),price()?`💰 ${baht(price())} บาท${oldP()?` (จาก ${baht(oldP())})`:''} ราคาอาจเปลี่ยนแปลง`:'',
+   '🛒 กดดูที่ตะกร้าได้เลย','',[$('ad').checked?'#โฆษณา':'',tag?'#'+tag:'','#ป้ายยา','#ของดีบอกต่อ','#TikTokShop'].filter(Boolean).join(' ')]
+   .filter((x,i,a)=>x||a[i-1]).join('\n');
+}
+
+/* ---------- วาดภาพ ---------- */
+const clamp=x=>Math.max(0,Math.min(1,x)), out=x=>1-Math.pow(1-clamp(x),3);
+const back=x=>{x=clamp(x);return 1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2)};
+const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null;
+const cut=t=>seg?[...seg.segment(t)].map(x=>x.segment):t.split(/(\s+)/);
+function words(t){const n=val('name');if(!n||n.length>22||!t.includes(n))return cut(t);return t.split(n).flatMap((x,i)=>i?[n,...cut(x)]:cut(x))}
+function setF(s,w=800){g.font=`${w} ${s}px ${FONT}`}
+function fit(t,maxW,size,maxL){
+  const ws=words(t);
+  for(;;size-=4){
+    setF(size); const wrap=mw=>{const L=[];let c='';for(const w of ws){if(c.trim()&&/[^\s?!.,]/.test(w)&&g.measureText((c+w).trim()).width>mw){L.push(c.trim());c=w}else c+=w}if(c.trim())L.push(c.trim());return L};
+    let L=wrap(maxW);
+    for(let mw=maxW-40;mw>250&&L.length>1;mw-=40){const q=wrap(mw);if(q.length>L.length||q.some(x=>g.measureText(x).width>mw))break;L=q}
+    if(size<=40||(L.length<=maxL&&L.every(x=>g.measureText(x).width<=maxW))) return {L,size};
+  }
+}
+function rr(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function pop(cx,cy,k,f,rot=0){if(k<=0)return;g.save();g.translate(cx,cy);g.rotate(rot);g.scale(k,k);g.globalAlpha=clamp(k*1.5);f();g.restore()}
+function title(t,cx,cy,o){
+  if(!t)return; const th=THEMES[theme], {L,size}=fit(t,o.w||840,o.size,o.lines||3), lh=size*1.5, y0=cy-lh*L.length/2;
+  g.textAlign='center'; g.textBaseline='alphabetic';
+  if(th.s==='card'){
+    setF(size); const w=Math.max(...L.map(x=>g.measureText(x).width))+110;
+    pop(cx,cy,back(o.t/.4),()=>{g.shadowColor='#0005';g.shadowBlur=40;rr(-w/2,-lh*L.length/2-34,w,lh*L.length+68,44,th.a);g.shadowBlur=0;
+      setF(size);g.fillStyle=th.ai;L.forEach((x,i)=>g.fillText(x,0,-lh*L.length/2+i*lh+size*1.13))});
+    return;
+  }
+  L.forEach((x,i)=>pop(cx,y0+lh*(i+.5),back((o.t-i*.1)/.35),()=>{
+    setF(size);
+    if(th.s==='block'){const w=g.measureText(x).width+64;rr(-w/2,-lh*.5,w,lh+2,18,i%2?th.b:th.a);g.fillStyle=i%2?th.bi:th.ai}
+    else{g.lineJoin='round';g.lineWidth=size*.26;g.strokeStyle=th.b;g.strokeText(x,0,size*.36);g.fillStyle=i%2?'#fff':th.a}
+    g.fillText(x,0,size*.36);
+  }));
+}
+function drawMedia(m,i,p,lt){
+  const th=THEMES[theme];
+  if(!m){
+    g.fillStyle=th.b;g.fillRect(0,0,W,H);
+    g.strokeStyle=th.bi;g.globalAlpha=.4;g.lineWidth=6;g.setLineDash([28,22]);g.beginPath();g.roundRect(140,600,800,800,50);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+    g.fillStyle=th.bi;g.textAlign='center';g.textBaseline='alphabetic';setF(54,600);g.fillText('รูปสินค้าจะอยู่ตรงนี้',540,1015);return;
+  }
+  const s=m.el, w=m.w, h=m.h, dir=i%2?-1:1, k0=1+.16*(1-out(lt/.35)), z=(dir>0?1+.09*p:1.09-.09*p)*k0;
+  const cover=(c,cw,ch,zz)=>{const r=Math.max(cw/w,ch/h)*zz;c.drawImage(s,(cw-w*r)/2,(ch-h*r)/2,w*r,h*r)};
+  if(w/h<.72){cover(g,W,H,z);return}
+  if(!m.bg||m.video){m.bg=m.bg||Object.assign(document.createElement('canvas'),{width:108,height:192});const c=m.bg.getContext('2d');c.filter='blur(7px)';cover(c,108,192,1.25);c.filter='none';c.fillStyle='#0003';c.fillRect(0,0,108,192)}
+  g.imageSmoothingQuality='high';g.drawImage(m.bg,0,0,W,H);
+  const r=Math.min(980/w,1150/h), dw=w*r, dh=h*r;
+  g.save();g.translate(540+dir*(1-out(lt/.35))*260,940);g.scale(k0,k0);g.beginPath();g.roundRect(-dw/2,-dh/2,dw,dh,46);g.clip();
+  const q=z/k0;g.drawImage(s,-dw*q/2,-dh*q/2,dw*q,dh*q);g.restore();
+}
+function render(t){
+  const S=scenes(), th=THEMES[theme]; t=Math.max(0,Math.min(t,S.total-.001));
+  let i=S.findIndex(x=>t<x.s+x.d); if(i<0)i=S.length-1;
+  const c=S[i], lt=t-c.s;
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  drawMedia(media.length?media[i%media.length]:null,i,lt/c.d,i?lt:1);
+  if(c.k==='hook') title(val('hook'),540,510,{t:lt+1,size:112,lines:3});
+  if(c.k==='point'){
+    pop(540,1150,back(lt/.3),()=>{g.fillStyle=th.b;g.beginPath();g.arc(0,0,66,0,7);g.fill();g.lineWidth=8;g.strokeStyle=th.bi;g.stroke();g.fillStyle=th.bi;g.textAlign='center';g.textBaseline='alphabetic';setF(78);g.fillText(c.i+1,0,28)});
+    title(c.t,540,1350,{t:lt-.12,size:96,lines:2});
+  }
+  if(c.k==='price'){
+    title(val('name'),540,400,{t:lt,size:84,lines:2});
+    const o=oldP(), txt='฿'+baht(price());
+    pop(540,1290,back((lt-.2)/.4),()=>{
+      let z=230;setF(z);while(g.measureText(txt).width>680){z-=6;setF(z)}
+      const w=Math.max(g.measureText(txt).width,o?430:0)+130, h=o?390:310;
+      g.shadowColor='#0006';g.shadowBlur=50;rr(-w/2,-h/2,w,h,56,th.a);g.shadowBlur=0;
+      g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=th.ai;g.fillText(txt,0,h/2-75);
+      if(o){setF(62,600);const s='ปกติ ฿'+baht(o),sw=g.measureText(s).width;g.fillText(s,0,-h/2+88);g.lineWidth=7;g.strokeStyle=th.ai;g.beginPath();g.moveTo(-sw/2-8,-h/2+68);g.lineTo(sw/2+8,-h/2+68);g.stroke()}
+    },-.05);
+    if(o){const pc=Math.floor((1-price()/o)*100);if(pc>0)pop(850,1040,back((lt-.55)/.35)*(1+.04*Math.sin(lt*7)),()=>{
+      g.fillStyle=th.b;g.beginPath();for(let a=0;a<32;a++){const r=a%2?118:142,x=a*Math.PI/16;g.lineTo(Math.cos(x)*r,Math.sin(x)*r)}g.fill();
+      g.fillStyle=th.bi;g.textAlign='center';g.textBaseline='alphabetic';setF(46,600);g.fillText('ลด',0,-28);setF(84);g.fillText(pc+'%',0,50)},.14)}
+  }
+  if(c.k==='cta'){
+    title('สนใจกดที่ตะกร้าได้เลย',540,450,{t:lt,size:112,lines:2});
+    pop(200,1420+Math.sin(lt*7)*26,back((lt-.3)/.35),()=>{g.shadowColor='#0006';g.shadowBlur=30;g.fillStyle=th.a;g.strokeStyle=th.b;g.lineWidth=12;g.lineJoin='round';g.beginPath();[[-42,-130],[42,-130],[42,10],[105,10],[0,130],[-105,10],[-42,10]].forEach(q=>g.lineTo(...q));g.closePath();g.stroke();g.shadowBlur=0;g.fill()});
+  }
+  if($('ad').checked){setF(34,600);const s='โฆษณา · มีค่านายหน้า',w=g.measureText(s).width+48;rr(50,150,w,62,31,'#000a');g.fillStyle='#fff';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(s,74,193)}
+  if(media.length&&media[i%media.length].stock){setF(34,600);const s='ภาพประกอบ',w=g.measureText(s).width+48;rr(50,$('ad').checked?226:150,w,62,31,'#000a');g.fillStyle='#fff';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(s,74,$('ad').checked?269:193)}
+  if(lt<.12&&i>0){g.fillStyle=`rgba(255,255,255,${.55*(1-lt/.12)})`;g.fillRect(0,0,W,H)}
+  if(!exporting){$('seek').value=t/S.total;$('time').textContent=`${t.toFixed(1)} / ${S.total.toFixed(1)} วิ`}
+  return S.total;
+}
+
+/* ---------- เสียง ---------- */
+const audio=()=>ac||(ac=new AudioContext({sampleRate:48000}));
+const cache={};
+async function song(i){
+  const m=MUSICS[i]; if(!m.bpm)return null; if(cache[i])return cache[i];
+  const b=60/m.bpm, len=16*b, o=new OfflineAudioContext(1,Math.round(len*48000),48000);
+  const nb=o.createBuffer(1,4800,48000), nd=nb.getChannelData(0); for(let k=0;k<nd.length;k++)nd[k]=Math.random()*2-1;
+  const tone=(f,t,d,v,w,f2)=>{const x=o.createOscillator(),e=o.createGain(),l=o.createBiquadFilter();l.frequency.value=w==='sawtooth'?1700:6000;x.type=w;x.frequency.setValueAtTime(f,t);if(f2)x.frequency.exponentialRampToValueAtTime(f2,t+d*.6);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.008);e.gain.exponentialRampToValueAtTime(.0008,t+d);x.connect(l).connect(e).connect(o.destination);x.start(t);x.stop(t+d)};
+  const noise=(t,v,d,hp)=>{const x=o.createBufferSource(),e=o.createGain(),f=o.createBiquadFilter();x.buffer=nb;f.type='highpass';f.frequency.value=hp;e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0008,t+d);x.connect(f).connect(e).connect(o.destination);x.start(t);x.stop(t+d)};
+  const hz=n=>440*Math.pow(2,(n-69)/12);
+  m.ch.forEach((c,bar)=>{const t=bar*4*b;
+    for(let q=0;q<4;q++){tone(150,t+q*b,.2,.5*m.d,'sine',45);noise(t+(q+.5)*b,.09*m.d,.05,7000);if(q%2)noise(t+q*b,.2*m.d,.09,1800)}
+    [0,1.5,2.5].forEach(q=>tone(hz(c[0]-24),t+q*b,b*.9,.3,'triangle'));
+    for(let e=0;e<8;e++)tone(hz(c[[0,2,1,2,0,1,2,1][e]]+12),t+e*b/2,b*.48,.15,m.w);
+    c.forEach(n=>tone(hz(n),t,b*3.8,.06,'triangle'));
+  });
+  return cache[i]=await o.startRendering();
+}
+async function start(from,dest,onEnd,onTick){
+  stop(); const my=tok, a=audio(); await a.resume(); const sb=await song(music); if(my!==tok)return; const total=scenes().total, t0=a.currentTime+.08, nodes=[];
+  const add=(buf,v,loop)=>{const s=a.createBufferSource(),e=a.createGain();s.buffer=buf;s.loop=loop;const end=t0+total-from;
+    e.gain.setValueAtTime(v,t0);if(loop){e.gain.setValueAtTime(v,Math.max(t0,end-.8));e.gain.linearRampToValueAtTime(0,end)}
+    s.connect(e).connect(dest||a.destination);if(loop||from<buf.duration)s.start(t0,loop?from%buf.duration:from);else return;nodes.push(s)};
+  if(sb)add(sb,voice?.16:.6,true); if(voice)add(voice,1,false);
+  media.forEach(m=>{if(m.video){m.el.currentTime=from%(m.el.duration||1);m.el.play().catch(()=>{})}});
+  const me=run={nodes};
+  const tick=()=>{if(run!==me)return;T=from+Math.max(0,a.currentTime-t0);
+    if(T>=total){render(total);stop();T=0;onEnd&&onEnd();return}
+    render(T);onTick&&onTick(T/total);requestAnimationFrame(tick)};
+  tick(); $('play').textContent='หยุด';
+}
+let tok=0;
+function stop(){tok++;if(run){run.nodes.forEach(n=>{try{n.stop()}catch{}});run=null}media.forEach(m=>m.video&&m.el.pause());$('play').textContent='เล่น'}
+
+/* ---------- ไฟล์ ---------- */
+async function addFiles(fs){
+  const bad=[],n0=mid;
+  for(const f of fs){
+    try{
+      const u=URL.createObjectURL(f);
+      if(f.type.startsWith('video/')){
+        const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.preload='auto';v.src=u;
+        await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=j;setTimeout(j,15000)});
+        if(!v.videoWidth)throw 0;
+        v.onseeked=()=>{if(!run)render(T)};
+        media.push({id:++mid,el:v,w:v.videoWidth,h:v.videoHeight,video:true});
+      }else{
+        const im=new Image();im.src=u;await im.decode();
+        const r=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*r);c.height=Math.max(1,im.height*r);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+        media.push({id:++mid,el:c,w:c.width,h:c.height});
+      }
+    }catch{bad.push(f.name)}
+  }
+  $('fileMsg').textContent=bad.length?`เปิดไฟล์นี้ไม่ได้: ${bad.join(', ')} ลองแปลงเป็น JPG หรือ MP4 ก่อน`:'';
+  if(mid>n0)media=media.filter(m=>!m.stock&&!m.demo);
+  thumbs();refresh();
+}
+function thumbs(){
+  $('thumbs').replaceChildren(...media.map((m,i)=>{
+    const d=document.createElement('div');d.className='th';const c=document.createElement('canvas');c.width=168;c.height=208;
+    const r=Math.max(168/m.w,208/m.h);c.getContext('2d').drawImage(m.el,(168-m.w*r)/2,(208-m.h*r)/2,m.w*r,m.h*r);
+    const row=document.createElement('div'),b=(t,l,f,dis)=>{const x=document.createElement('button');x.textContent=t;x.setAttribute('aria-label',l);x.title=l;x.disabled=!!dis;x.onclick=()=>{stop();f();thumbs();refresh()};row.append(x)};
+    b('←','เลื่อนไปก่อนหน้า',()=>media.splice(i-1,0,media.splice(i,1)[0]),!i);
+    b('✕','ลบ',()=>media.splice(i,1));
+    b('→','เลื่อนไปถัดไป',()=>media.splice(i+1,0,media.splice(i,1)[0]),i===media.length-1);
+    d.append(c,row);return d}));
+}
+
+/* ---------- คลังสินค้า ----------
+ n ชื่อในคลิป, q คำค้น, r ช่วงราคา, day ชิ้นที่ขายวันที่ 19 ก.ย. 2569, cr จำนวนครีเอเตอร์ที่โปรโมต 14-20 ก.ย. 2569,
+ c ค่านายหน้า %, base ราคาที่ใช้ประมาณรายได้, p จุดเด่น, s ไอเดียถ่าย */
+const CATS=[
+ {n:'ความงาม',l:[
+  {id:'oil',avg:25,n:'บอดี้ออยล์',q:'JOSE Premium Body Oil 150 ml',r:'213',cr:2706,c:15,base:213,p:['ทาง่ายหลังอาบน้ำ','เนื้อออยล์เกลี่ยง่าย','ขวด 150 มล.'],s:'หยดออยล์ลงแขน เกลี่ยให้เห็นเนื้อ แล้วถ่ายขวดใกล้ ๆ'},
+  {id:'lip',avg:25,n:'ลิปสติกเนื้อไวนิล',q:'Maybelline SuperStay Vinyl Ink',r:'266–272',day:5314,cr:1527,c:7,base:266,p:['สีชัด ฟินิชเงา','มีหลายเฉดให้เลือก','พกใส่กระเป๋าได้'],s:'สวอตช์สีบนแขน ทาให้ดู แล้วลองแตะแก้วน้ำ'},
+  {id:'blush',avg:16,n:'บลัชออน 2 เฉด',q:'OUKEYA Blink Blink Blush',r:'67–157',cr:3154,c:15,base:67,p:['มี 2 เฉดในตลับเดียว','ปัดง่าย มือใหม่ใช้ได้','ตลับเล็ก พกสะดวก'],s:'เปิดตลับ แตะสีบนนิ้ว แล้วปัดแก้มทีละข้าง'},
+  {id:'powder',e:[7,18],base:71,n:'แป้งกันแดด',q:'Sorfan แป้งกันแดด',r:'71',day:6133,p:['เติมระหว่างวันได้','พกพาสะดวก','ใช้ง่าย'],s:'เปิดตลับ ใช้พัฟแตะแป้ง แล้วถ่ายฉลากค่ากันแดด'},
+  {id:'toner',e:[7,18],base:109,n:'โทนเนอร์เช็ดผิว',q:'SOMI สกิน คลีนซิ่ง โทนเนอร์',r:'109–981',day:11308,p:['ใช้คู่กับสำลี','ขั้นตอนไม่ยุ่งยาก','มีหลายขนาดให้เลือก'],s:'เทลงสำลี เช็ดผิว แล้วโชว์แผ่นสำลี'},
+  {id:'nail',e:[7,18],base:33,n:'เล็บปลอมสำเร็จรูป',q:'เล็บปลอม แฮนด์เมด มินิมอล',r:'33',day:5360,p:['ติดเองได้ที่บ้าน','ไม่ต้องรอคิวร้าน','มีหลายลาย'],s:'มือเปล่าก่อนติด ระหว่างติด และภาพเสร็จครบมือ'}]},
+ {n:'ของใช้ในบ้าน',l:[
+  {id:'bag',e:[5,12],base:24,n:'ถุงเก็บของพับได้',q:'GREENFORST ถุงเก็บของ พับได้',r:'24–38',day:5512,p:['เก็บเสื้อผ้าและผ้าห่ม','ไม่ใช้ก็พับเก็บได้','ช่วยให้ตู้เป็นระเบียบ'],s:'ตู้รกก่อนจัด ใส่ของลงถุง แล้วถ่ายตู้หลังจัด'},
+  {id:'marble',e:[5,12],base:7,n:'สติกเกอร์ลายหินอ่อน',q:'สติกเกอร์ติดผนัง ลายหินอ่อน',r:'7–14',day:5411,p:['เปลี่ยนมุมเดิมให้ดูใหม่','ลอกแล้วติดได้เลย','ตัดตามขนาดได้'],s:'ผนังเดิม ตอนลอกติด และภาพเทียบก่อน–หลัง'},
+  {id:'tissue',e:[5,12],n:'ทิชชู่แบบแขวน',q:'SHIBAQ ทิชชู่ แขวน',r:'ดูในแอป',day:4907,p:['แขวนได้ ไม่เกะกะโต๊ะ','ดึงใช้สะดวก','ของใช้ประจำทุกบ้าน'],s:'แขวนในครัว ดึงใช้ แล้วโชว์จำนวนในแพ็ก'},
+  {id:'trash',e:[5,12],base:11,n:'ถุงขยะหูรูด',q:'ถุงขยะสีดำ หูรูด',r:'11–12',day:4772,p:['ดึงเชือกปิดปากถุงได้','มี 4 ขนาด','ของใช้ประจำทุกบ้าน'],s:'ใส่ถังขยะ รูดปิดปากถุง แล้วยกให้ดู'}]},
+ {n:'แฟชั่น',l:[
+  {id:'pants',avg:30,n:'กางเกงขายาวทรงหลวม',q:'EarthBliss กางเกงขายาว',r:'141',cr:1449,c:10,base:141,p:['ทรงหลวม ใส่สบาย','จับคู่เสื้อได้หลายแบบ','ใส่ได้หลายโอกาส'],s:'ใส่เดินเต็มตัว จับเนื้อผ้าใกล้ ๆ แล้วแมตช์เสื้อ 2 ชุด'},
+  {id:'tank',e:[10,15],base:90,n:'เสื้อกล้าม',q:'เสื้อกล้าม 888',r:'90–600',day:4145,p:['ใส่เดี่ยวหรือใส่ซ้อนได้','แมตช์ง่าย','เหมาะกับอากาศร้อน'],s:'วางเสื้อบนเตียง ใส่ให้ดูทรง แล้วซ้อนกับเชิ้ต'},
+  {id:'bra',e:[10,15],base:93,n:'บราไร้รอยต่อ',q:'Love Angel บราเจลลี่ ไร้รอยต่อ',r:'93',day:4103,p:['ขอบเรียบ ใส่ใต้เสื้อรัดรูป','ไม่มีตะเข็บหนา','มีหลายไซซ์ให้เลือก'],s:'ถ่ายเฉพาะสินค้า ยืดเนื้อผ้า และพับเก็บให้ดู'}]},
+ {n:'มือถือ',l:[
+  {id:'glass',e:[5,8],base:48,n:'ฟิล์มกระจกไอโฟน',q:'ฟิล์มกระจก เต็มจอ iPhone',r:'48–95',day:5822,p:['แบบเต็มจอ','ติดเองได้','มีให้เลือกตามรุ่น'],s:'เช็ดจอ วางฟิล์ม แล้วถ่ายตอนไล่ฟองอากาศ'},
+  {id:'ear',e:[5,8],n:'หูฟังไร้สาย',q:'หูฟังไร้สาย TWS',r:'ดูในแอป',p:['ไม่มีสายเกะกะ','มีเคสชาร์จในตัว','พกพาสะดวก'],s:'เปิดเคส ใส่หู แล้วจับคู่กับมือถือให้ดู'},
+  {id:'charge',e:[5,8],n:'แท่นชาร์จแม่เหล็ก',q:'ที่ชาร์จไร้สาย แม่เหล็ก',r:'ดูในแอป',p:['วางแล้วดูดติด','ลดสายรกบนโต๊ะ','เช็กรุ่นที่รองรับก่อนซื้อ'],s:'โต๊ะที่สายรก วางมือถือให้ดูดติด แล้วโชว์ไฟชาร์จ'}]},
+ {n:'ของกิน',l:[
+  {id:'snack',e:[8,15],base:102,n:'ขนมโบราณทำมือ',q:'ขนมโบราณ ทำมือ 8 แพ็ก',r:'102',day:4947,p:['ขนมทำมือ','แบ่งเป็นแพ็ก กินสะดวก','ซื้อเป็นของฝากได้'],s:'แกะห่อ หักให้เห็นเนื้อขนม แล้วกัดคำแรก'},
+  {id:'squid',e:[8,15],base:111,n:'หมึกแห้งตัวเล็ก',q:'หมึกแห้ง อ่าวปราณ',r:'111',day:4895,p:['ทอดหรือย่างก็ได้','เก็บไว้ทำได้หลายเมนู','กินเล่นหรือกินกับข้าว'],s:'เทออกจากถุง ลงกระทะให้ได้ยินเสียง แล้วชิม'}]},
+ {n:'อื่น ๆ',l:[
+  {id:'tooth',avg:24,n:'ยาสีฟันขิง',q:'MINARITA ยาสีฟันขิง',r:'318–1,551',cr:2118,c:15,base:318,p:['สูตรผสมขิง','ใช้แทนยาสีฟันเดิมได้','ของใช้ทุกวัน'],s:'บีบใส่แปรง ถ่ายเนื้อยาสีฟัน แล้วแปรงให้ดู'},
+  {id:'perfume',e:[7,18],base:182,n:'น้ำหอมขวดพกพา',q:'LOVEPOTION น้ำหอม 10 ml',r:'182',day:4543,p:['ขวด 10 มล. พกง่าย','ใช้ได้ทุกเพศ','ฉีดเติมระหว่างวันได้'],s:'หยิบจากกระเป๋า ฉีดข้อมือ แล้วเล่ากลิ่นที่ได้จริง'},
+  {id:'seed',e:[5,12],base:3,n:'เมล็ดผักซองเล็ก',q:'เมล็ดผักสวนครัว ซองทดลองปลูก',r:'3–6',day:4007,p:['ซองเล็ก ลองปลูกก่อนได้','ปลูกในกระถางได้','มีผักหลายชนิด'],s:'หยอดเมล็ด รดน้ำ แล้วถ่ายต้นอ่อนทุกวันมาต่อกัน'}]}];
+let cat=0,pick=null;
+/* ---------- รายได้ ---------- */
+const amt=v=>v<10?(Math.floor(v*10)/10).toString():baht(Math.floor(v));
+const per=(o,n)=>!o.base?'–':(o.c?[o.c]:o.e).map(c=>amt(o.base*c*n/100)).join('–');
+function calc(){
+  const p=+$('cP').value,c=+$('cR').value,n=+$('cN').value,u=p*c/100;
+  $('cOut').textContent=u>0?`ชิ้นละ ${amt(u)} บาท ขาย ${baht(n)} ชิ้นได้ ${amt(u*n)} บาทต่อเดือน`:'ใส่ราคาและค่านายหน้าจากแอปเพื่อคำนวณ';
+  $('cNote').textContent=(u>0?`อยากได้ 1,000 บาท ต้องขาย ${baht(Math.ceil(1000/u-1e-9))} ชิ้น `:'')+(pick&&pick.avg?`ที่ผ่านมา ยอดขายสินค้านี้เฉลี่ยแล้วได้ราว ${pick.avg} บาทต่อครีเอเตอร์ 1 คน`:'')+(pick&&!pick.c?'อัตรานี้เป็นค่าต่ำสุดของช่วงประมาณการ ดูอัตราจริงในแอป':'');
+}
+['cP','cR','cN'].forEach(i=>$(i).addEventListener('input',calc));
+let got={};try{got=JSON.parse(localStorage.getItem('clipmaker-income'))||{}}catch{}
+function sum(){$('sum').textContent=baht(Object.values(got).reduce((a,b)=>a+(+b||0),0))}
+function drawIncome(){
+  $('rows').replaceChildren(...CATS.flatMap(c=>c.l).sort((a,b)=>(b.base||0)*(b.c||b.e[0])-(a.base||0)*(a.c||a.e[0])).map(o=>{
+    const tr=document.createElement('tr'),td=x=>{const e=document.createElement('td');e.append(x);tr.append(e)};
+    td(o.n);[1,10,100].forEach(n=>td(per(o,n)));td(o.c?o.c+'%':'~'+o.e.join('–')+'%');
+    const i=document.createElement('input');i.type='number';i.min=0;i.value=got[o.id]||'';i.setAttribute('aria-label','เงินที่ได้รับจริงจาก'+o.n);
+    i.oninput=()=>{got[o.id]=i.value;try{localStorage.setItem('clipmaker-income',JSON.stringify(got))}catch{}sum()};td(i);return tr}));sum();
+}
+
+/* ---------- ภาพประกอบสินค้า (วาดเอง) ---------- */
+const PAL=[['#f4c4b4','#d9482b','#7c2113','#ffe9df'],['#b5dad2','#0f7a62','#0a4234','#e2f5ee'],['#f5d67f','#2c4a8c','#172850','#fff3cf']];
+const ART={
+ oil:'R -110 -120 220 440 50 m;R -45 -200 90 100 8 d;R -62 -310 124 120 18 d;R -78 10 156 180 14 l;P M0,40Q55,115 0,150Q-55,115_0,40Z m;R -90 -90 22 380 11 w5',
+ lip:'R -85 70 170 260 14 d;R -64 -60 128 140 8 g;P M-50,-60V-215Q-45,-250_50,-310V-60Z m;P M-50,-215Q-45,-250_50,-310Q40,-240_-50,-215Z w3',
+ blush:'R -240 -340 480 300 60 d;R -200 -305 400 230 36 k;R -240 -20 480 310 60 d;R -200 20 190 230 30 m;R 10 20 190 230 30 b;P M-160,-110L-40,-270H20L-100,-110Z w5',
+ powder:'C 0 -190 175 d;C 0 -190 140 k;C 0 140 205 d;C 0 140 170 b;C 60 150 95 l;R 5 135 110 26 13 m',
+ toner:'R -170 -150 240 480 40 l;R -170 60 240 270 40 m;R -110 -260 120 120 14 d;R -140 -20 180 130 12 w;C 170 250 95 w;C 170 230 95 l;C 170 230 60 w',
+ nail:'R -300 -60 100 260 50 m;R -180 -160 100 330 50 l;R -60 -220 120 390 58 m;R 80 -160 100 330 50 l;R 200 -60 100 260 50 m;C 0 -80 20 w;C -28 -100 20 w;C 28 -100 20 w;C 0 -125 20 w;C 0 -102 14 g;C -130 -40 14 d;C 130 -40 14 d;R -300 30 100 20 0 g;R 200 30 100 20 0 g',
+ bag:'S M-120,-110V-210Q0,-290_120,-210V-110 d 26;R -280 -120 560 400 54 m;R -200 -30 400 230 26 w;R -170 0 340 50 20 d;R -170 65 340 50 20 g;R -170 130 340 50 20 b;S M-240,-75H240 d 12',
+ marble:'R -240 -320 480 620 14 w;S M-240,-180Q-60,-120_20,-260T240,-300 k 16;S M-240,40Q-80,-40_60,60T240,-60 k 20;S M-120,300Q-20,120_140,180T240,120 k 14;S M-30,0Q20,-110_120,-140 g 7;P M240,300H60Q170,250_150,130Q230,190_240,120Z m',
+ tissue:'S M0,-190V-280Q0,-340_50,-330Q90,-315_70,-270 d 20;R -190 -200 380 420 44 m;R -140 -130 280 170 24 l;C 0 -45 50 g;R -110 170 220 40 20 d;P M-85,190H85L105,340L50,310L0,345L-50,310L-105,340Z w',
+ trash:'P M-150,-170Q-330,330_-90,325H90Q330,330_150,-170Q60,-110_0,-165Q-60,-110_-150,-170Z D;P M-140,-170L-190,-290Q-90,-240_-50,-300Q0,-240_50,-300Q90,-240_190,-290L140,-170Z D;S M-150,-172Q0,-130_150,-172 m 26;S M130,-165Q250,-190_230,-80 m 18;S M-120,-60Q-180,120_-120,250 w3 20',
+ pants:'P M-170,-320H170L250,330H45L0,-70L-45,330H-250Z m;R -175 -335 350 60 12 d;S M0,-275V-110 d 9;S M-130,-265Q-140,-190_-185,-180 d 9;S M130,-265Q140,-190_185,-180 d 9;S M-120,-20L-145,300 w3 12;S M120,-20L145,300 w3 12',
+ tank:'P M-140,-320H-70Q-60,-130_0,-130Q60,-130_70,-320H140Q135,-110_215,-40L195,320H-195L-215,-40Q-135,-110_-140,-320Z m;S M-70,-320Q-60,-130_0,-130Q60,-130_70,-320 d 16;S M-190,285H190 d 9;S M-120,40Q-90,160_-120,250 w3 14',
+ bra:'S M-170,-60L-130,-310 d 18;S M170,-60L130,-310 d 18;P M-20,40Q-40,-60_-170,-80Q-270,40_-300,90V160H300V90Q270,40_170,-80Q40,-60_20,40Z d;P M-15,50Q-50,-60_-170,-75Q-260,60_-150,150Q-50,170_-15,50Z m;P M15,50Q50,-60_170,-75Q260,60_150,150Q50,170_15,50Z m;C 0 60 16 g',
+ glass:'R -210 -320 330 640 52 D;R -190 -300 290 600 38 m;C -45 -265 13 D;R -90 -270 320 610 44 w5;S M-20,-150L90,-240 w 12;S M-20,-70L170,-225 w 12',
+ ear:'C -110 -190 75 w;R -140 -200 60 210 30 w;C -120 -195 34 D;C 110 -190 75 w;R 80 -200 60 210 30 w;C 120 -195 34 D;R -220 40 440 280 120 w;S M-215,150H215 k 8;C 0 195 11 m',
+ charge:'R -165 -330 330 640 52 D;R -145 -310 290 600 38 m;C 0 0 125 w;C 0 0 96 l;P M15,-70L-45,15H0L-15,70L45,-15H0Z g;S M0,125V360 w 20',
+ snack:'E 0 220 320 90 w;E 0 205 260 62 l;R -230 40 200 45 8 m;R -230 85 200 45 0 b;R -230 130 200 45 0 m;R -230 175 200 45 8 b;R 30 40 200 45 8 m;R 30 85 200 45 0 b;R 30 130 200 45 0 m;R 30 175 200 45 8 b;R -100 -140 200 45 8 b;R -100 -95 200 45 0 m;R -100 -50 200 45 0 b;R -100 -5 200 45 8 m',
+ squid:'P M0,-340L170,-170L95,-150V60H-95V-150L-170,-170Z o;R -80 40 160 110 40 o;S M-60,140Q-120,230_-70,320 o 26;S M-22,140Q-50,240_-20,340 o 26;S M22,140Q50,240_20,340 o 26;S M60,140Q120,230_70,320 o 26;C -40 90 17 D;C 40 90 17 D;S M-50,-150V20 w3 16',
+ tooth:'P M-150,-320H70L45,170H-125Z m;R -160 -340 240 45 8 d;R -90 170 100 100 14 d;R -115 -200 150 230 14 l;P M-40,-150Q30,-120_10,-40Q-10,20_-60,-20Q-100,-80_-40,-150Z g;R 155 -100 46 430 23 k;R 140 -300 76 190 26 k;R 112 -285 46 160 8 w',
+ perfume:'R -170 -80 340 400 44 m;R -140 60 280 230 28 w3;R -55 -160 110 90 8 g;R -85 -320 170 170 22 d;R -95 60 190 140 12 l;S M-55,110H55 d 9;S M-35,145H35 d 9;R -145 -50 22 330 11 w5',
+ seed:'R -270 -330 340 520 18 w;R -270 -330 340 90 18 G;P M-100,70Q-230,10_-190,-150Q-60,-110_-100,70Z G;P M-100,70Q30,10_-10,-150Q-140,-110_-100,70Z e;R -200 110 200 24 12 k;P M50,150H290L260,330H80Z m;E 170 152 120 30 D;S M170,150V20 G 16;P M170,40Q60,40_70,-60Q170,-50_170,40Z G;P M170,20Q280,20_270,-80Q170,-70_170,20Z e'
+};
+
+function art(o,v,size){
+  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),[bg,m,d,l]=PAL[v%3];x.scale(size/1000,size/1000);
+  const K={m,d,l,b:l==='#ffe9df'?'#f08c74':l==='#e2f5ee'?'#7cc4ae':'#8fa8dc',w:'#fff',w3:'#ffffff33',w5:'#ffffff66',g:'#e9b44c',k:'#d3dde0',D:'#20272b',o:'#e8935c',G:'#3f8f4f',e:'#6cb85c'};
+  x.fillStyle=bg;x.fillRect(0,0,1000,1000);x.fillStyle='#ffffff45';x.beginPath();x.arc(500,490,400,0,7);x.fill();
+  x.translate(500,490);x.fillStyle='#0002';x.beginPath();x.ellipse(0,365,280,32,0,0,7);x.fill();x.rotate([-.06,.07,0][v%3]);x.scale([1,1.12,.94][v%3],[1,1.12,.94][v%3]);x.lineCap=x.lineJoin='round';
+  for(const q of ART[o.id].split(';')){const a=q.split(' '),t=a[0],n=a.slice(1).map(Number);x.beginPath();
+    if(t==='R'){x.fillStyle=K[a[6]];x.roundRect(n[0],n[1],n[2],n[3],n[4]);x.fill()}
+    else if(t==='C'){x.fillStyle=K[a[4]];x.arc(n[0],n[1],n[2],0,7);x.fill()}
+    else if(t==='E'){x.fillStyle=K[a[5]];x.ellipse(n[0],n[1],n[2],n[3],0,0,7);x.fill()}
+    else{const pa=new Path2D(a[1].replace(/_/g,' '));if(t==='P'){x.fillStyle=K[a[2]];x.fill(pa)}else{x.strokeStyle=K[a[2]];x.lineWidth=n[2];x.stroke(pa)}}}
+  return c;
+}
+const stock=o=>[0,1,2].map(v=>({id:++mid,el:art(o,v,1000),w:1000,h:1000,stock:true}));
+
+function drawProds(){
+  $('prods').replaceChildren(...CATS[cat].l.map(o=>{
+    const b=document.createElement('button'),add=(t,x)=>{const e=document.createElement(t);e.textContent=x;b.append(e)};
+    b.className='prod';b.setAttribute('aria-pressed',pick===o);
+    add('b',o.n);
+    add('small',/\d/.test(o.r)?`ราคา ${o.r} บาท`:'ราคาดูในแอป');
+    add('small',o.day?`ขาย ${baht(o.day)} ชิ้นในวันเดียว`:o.cr?`ครีเอเตอร์ ${baht(o.cr)} คนกำลังขาย`:'ถ่ายง่าย แต่ไม่มีข้อมูลอันดับ');
+    b.prepend(art(o,0,144));
+    if(o.base)add('em',`ได้${o.c?'ราว ':' ~'}${per(o,1)} บาทต่อชิ้น`);
+    add('small',o.c?`ค่านายหน้า ${o.c}%`:`ค่านายหน้า ~${o.e.join('–')}%`);
+    b.onclick=()=>choose(o);return b}));
+}
+function choose(o){
+  const own=media.some(m=>!m.demo&&!m.stock),mine=val('name')&&!CATS.some(c=>c.l.some(x=>x.n===val('name')))&&!media.some(m=>m.demo);
+  if(mine&&!confirm('แทนที่ข้อมูลสินค้าที่พิมพ์ไว้?'))return;
+  stop();pick=o;media=own?media.filter(m=>!m.demo&&!m.stock):stock(o);
+  $('name').value=o.n;$('price').value=$('old').value='';o.p.forEach((t,i)=>$('p'+i).value=t);hookAuto=true;
+  $('shots').textContent=`ไอเดียถ่าย${o.n}: ${o.s}`;
+  $('need').textContent='ใส่ภาพประกอบให้แล้ว เปลี่ยนเป็นรูปสินค้าจริงจะน่าเชื่อถือกว่า จากนั้นใส่ราคาปัจจุบันและแก้จุดเด่นให้ตรงกับสินค้า';
+  $('copyKey').textContent='คัดลอกคำค้น: '+o.q;$('picked').hidden=false;
+  $('cP').value=o.base||'';$('cR').value=o.c||o.e[0];calc();
+  drawProds();thumbs();refresh();jump('hook');
+}
+$('copyKey').onclick=async()=>{const t=document.createElement('textarea');try{await navigator.clipboard.writeText(pick.q)}catch{t.value=pick.q;document.body.append(t);t.select();document.execCommand('copy');t.remove()}$('copyKey').textContent='คัดลอกแล้ว: '+pick.q};
+function unpick(){pick=null;$('picked').hidden=true;drawProds()}
+
+/* ---------- หน้าจอ ---------- */
+function save(){try{localStorage.setItem('clipmaker',JSON.stringify({f:FIELDS.map(val),theme,speed,music,hookI,hookAuto,ad:$('ad').checked}))}catch{}}
+function refresh(){autoHook();$('script').textContent=script();$('msg').textContent='';if(!run)render(T);save()}
+function jump(kind,i=0){if(run)return;const c=scenes().find(x=>x.k===kind&&(kind!=='point'||x.i===i));if(c){T=c.s+Math.min(1.3,c.d*.6);render(T)}}
+function radios(box,list,get,set){
+  $(box).replaceChildren(...list.map((o,i)=>{const l=document.createElement('label'),r=document.createElement('input'),s=document.createElement('span');
+    r.type='radio';r.name=box;r.className='sr';r.checked=get()===i;s.textContent=o.n;if(o.a){s.style.background=o.s==='stroke'?o.b:o.a;s.style.color=o.s==='stroke'?o.a:o.ai}
+    r.onchange=()=>{if(box==='cats'){set(i);drawProds();return}const was=!!run;stop();set(i);refresh();if(was||box==='musics')start(box==='musics'?0:Math.min(T,scenes().total-.1))};l.append(r,s);return l}));
+}
+function allRadios(){radios('cats',CATS,()=>cat,i=>cat=i);drawProds();drawIncome();radios('themes',THEMES,()=>theme,i=>theme=i);radios('speeds',SPEEDS,()=>speed,i=>speed=i);radios('musics',MUSICS,()=>music,i=>music=i)}
+FIELDS.forEach(id=>{const k=id==='hook'?['hook']:id[0]==='p'&&id.length===2?['point',+id[1]]:['price'];
+  $(id).addEventListener('input',()=>{if(id==='hook')hookAuto=!val('hook');refresh();const p=k[0]==='point'?points().indexOf(val(id)):0;jump(k[0],p)});
+});
+CHIPS.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent='+ '+t;b.onclick=()=>{
+  const e=['p0','p1','p2'].find(i=>!val(i));if(!e||points().includes(t))return;$(e).value=t;refresh();jump('point',points().indexOf(t))};$('chips').append(b)});
+$('shuffle').onclick=()=>{hookI=(hookI+1)%HOOKS.length;hookAuto=true;refresh();jump('hook')};
+$('ad').onchange=refresh;
+$('files').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('on')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('on')});
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('on');if(!exporting)addFiles([...e.dataTransfer.files])});
+$('play').onclick=()=>run?stop():start(T>=scenes().total-.1?0:T);
+$('seek').oninput=e=>{stop();T=e.target.value*scenes().total;media.forEach(m=>{if(m.video)m.el.currentTime=T%(m.el.duration||1)});render(T)};
+
+/* เสียงพูด */
+async function setVoice(blob){
+  try{const b=await audio().decodeAudioData(await blob.arrayBuffer());stop();voice=b;$('voiceDel').hidden=false;$('voiceMsg').textContent=`ใส่เสียงพูดแล้ว ${b.duration.toFixed(1)} วินาที ภาพจะยืดให้พอดีกับเสียง`;refresh()}
+  catch{$('voiceMsg').textContent='เปิดไฟล์เสียงนี้ไม่ได้ ลองใช้ไฟล์ MP3 หรือ WAV'}
+}
+$('voicePick').onclick=()=>$('voiceFile').click();
+$('voiceFile').onchange=e=>{if(e.target.files[0])setVoice(e.target.files[0]);e.target.value=''};
+$('voiceDel').onclick=()=>{stop();voice=null;$('voiceDel').hidden=true;$('voiceMsg').textContent='';refresh()};
+let mic=null;
+$('rec').onclick=async()=>{
+  if(mic){mic.stop();return}
+  stop();let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{$('voiceMsg').textContent='ใช้ไมโครโฟนไม่ได้ ตรวจว่าเสียบไมค์แล้วและกดอนุญาตในเบราว์เซอร์';return}
+  const parts=[];mic=new MediaRecorder(st);mic.ondataavailable=e=>parts.push(e.data);
+  mic.onstop=()=>{st.getTracks().forEach(t=>t.stop());const type=mic.mimeType;mic=null;$('rec').textContent='อัดเสียงใหม่';$('rec').classList.remove('rec');setVoice(new Blob(parts,{type}))};
+  mic.start();$('rec').textContent='หยุดอัด';$('rec').classList.add('rec');$('voiceMsg').textContent='กำลังอัด อ่านบทด้านบนได้เลย';
+};
+
+/* สร้างไฟล์ */
+let abort=null,outUrl=null;
+$('make').onclick=async()=>{
+  if(mic){$('msg').textContent='กดหยุดอัดเสียงก่อน';return}
+  if(!media.length){$('msg').textContent='ใส่รูปหรือคลิปสินค้าอย่างน้อย 1 ไฟล์ก่อน';return}
+  if(!val('name')){$('msg').textContent='ใส่ชื่อสินค้าก่อน';$('name').focus();return}
+  const type=window.MediaRecorder&&['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!type){$('msg').textContent='เบราว์เซอร์นี้สร้างวิดีโอไม่ได้ เปิดด้วย Chrome หรือ Edge รุ่นล่าสุด';return}
+  stop();exporting=true;$('prog').value=0;$('busy').showModal();
+  let why='',fail=false;const parts=[];
+  try{
+    const a=audio();await a.resume();await song(music);render(0);
+    const dest=a.createMediaStreamDestination(),st=cv.captureStream(30);st.addTrack(dest.stream.getAudioTracks()[0]);
+    const r=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:10e6,audioBitsPerSecond:192e3});
+    r.ondataavailable=e=>e.data.size&&parts.push(e.data);
+    const ended=new Promise(res=>{r.onstop=res;r.onerror=()=>{fail=true;res()}});
+    const fin=()=>{if(r.state!=='inactive')r.stop()};
+    abort=w=>{why=w;stop();fin()};
+    r.start();await start(0,dest,()=>setTimeout(fin,120),p=>$('prog').value=p);
+    if(document.hidden)abort('hidden');
+    await ended;st.getTracks().forEach(t=>t.stop());
+  }catch(e){console.error(e);fail=true}
+  stop();exporting=false;abort=null;T=0;$('busy').close();render(0);
+  if(why){$('msg').textContent=why==='hidden'?'หยุดสร้างเพราะสลับไปหน้าต่างอื่น ลองใหม่แล้วเปิดหน้านี้ค้างไว้':'';return}
+  if(fail||!parts.length){$('msg').textContent='สร้างคลิปไม่สำเร็จ ลองใหม่ด้วย Chrome หรือ Edge รุ่นล่าสุด';return}
+  const mp4=type.includes('mp4');if(outUrl)URL.revokeObjectURL(outUrl);
+  const blob=new Blob(parts,{type:type.split(';')[0]});outUrl=URL.createObjectURL(blob);
+  $('out').src=$('dl').href=outUrl;$('dl').download=(val('name').replace(/[\\/:*?"<>|]/g,'')||'clip')+(mp4?'.mp4':'.webm');
+  $('cap').value=caption();$('copy').textContent='คัดลอกแคปชัน';
+  $('fmt').textContent=`${mp4?'MP4':'WebM'} 1080×1920 ขนาด ${(blob.size/1048576).toFixed(1)} MB${mp4?'':' ถ้าแอปไม่รับไฟล์นี้ ให้เปิดโปรแกรมด้วย Chrome หรือ Edge รุ่นล่าสุดเพื่อได้ MP4'}`;
+  $('done').showModal();
+};
+$('cancel').onclick=()=>abort&&abort('user');
+$('busy').oncancel=e=>{e.preventDefault();abort&&abort('user')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&abort)abort('hidden')});
+$('close').onclick=()=>$('done').close();$('done').onclose=()=>$('out').pause();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cap').value)}catch{$('cap').select();document.execCommand('copy')}$('copy').textContent='คัดลอกแล้ว'};
+
+/* ตัวอย่าง */
+function demoPic(bg,body,lid,tilt){
+  const c=document.createElement('canvas');c.width=c.height=1000;const x=c.getContext('2d');
+  x.fillStyle=bg;x.fillRect(0,0,1000,1000);x.fillStyle='#ffffff40';x.beginPath();x.arc(500,480,370,0,7);x.fill();
+  x.translate(500,520);x.fillStyle='#0002';x.beginPath();x.ellipse(0,345,240,34,0,0,7);x.fill();x.rotate(tilt);
+  const R=(a,b,w,h,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
+  R(40,-440,34,240,17,'#fff');R(-165,-255,330,75,26,lid);
+  x.fillStyle=body;x.beginPath();x.moveTo(-150,-180);x.lineTo(150,-180);x.lineTo(112,300);x.quadraticCurveTo(108,340,70,340);x.lineTo(-70,340);x.quadraticCurveTo(-108,340,-112,300);x.fill();
+  x.fillStyle='#ffffff38';x.beginPath();x.moveTo(-112,-150);x.lineTo(-72,-150);x.lineTo(-58,300);x.lineTo(-82,300);x.fill();
+  return {id:++mid,el:c,w:1000,h:1000,demo:true};
+}
+$('demo').onclick=()=>{
+  if((media.length||val('name'))&&!confirm('แทนที่ข้อมูลที่ใส่ไว้ด้วยตัวอย่าง?'))return;
+  stop();media=[demoPic('#f4b9a4','#0f6e5c','#0a4a3e',-.08),demoPic('#a9d3cf','#e8552f','#a8340f',.09),demoPic('#f3d27a','#27407a','#172850',0)];
+  const v={name:'แก้วเก็บความเย็น',price:199,old:390,p0:'เก็บความเย็นได้นาน',p1:'ฝาปิดแน่น พกพาสะดวก',p2:'มีให้เลือก 3 สี'};
+  for(const k in v)$(k).value=v[k];hookAuto=true;hookI=0;T=0;$('fileMsg').textContent='';unpick();thumbs();refresh();start(0);if(innerWidth<=720)cv.scrollIntoView({block:'center'});
+};
+$('reset').onclick=()=>{if(!confirm('ล้างรูปและข้อมูลทั้งหมด?'))return;stop();media=[];voice=null;FIELDS.forEach(f=>$(f).value='');hookAuto=true;$('voiceDel').hidden=true;$('voiceMsg').textContent=$('fileMsg').textContent='';T=1.2;unpick();thumbs();refresh()};
+
+try{const s=JSON.parse(localStorage.getItem('clipmaker'));if(s){FIELDS.forEach((f,i)=>$(f).value=s.f[i]||'');theme=THEMES[s.theme]?s.theme:0;speed=SPEEDS[s.speed]?s.speed:1;music=MUSICS[s.music]?s.music:0;hookI=s.hookI||0;hookAuto=s.hookAuto;$('ad').checked=s.ad}}catch{}
+allRadios();T=1.2;refresh();
+if(document.fonts)Promise.all([document.fonts.load('800 80px Kanit','กA1'),document.fonts.load('600 80px Kanit','กA1')]).then(()=>{if(!run)render(T)}).catch(()=>{});
+</script>
+</body>
+</html>
