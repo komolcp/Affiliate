@@ -115,7 +115,7 @@ td input[type=number]{width:96px;padding:5px 9px;text-align:right}
 aside{background:var(--stage);color:#eef5f1;height:100dvh;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:22px 26px;color-scheme:dark}
 #glow{position:absolute;inset:-20%;width:140%;height:140%;filter:blur(50px) saturate(1.3);opacity:.42}
 aside>:not(#glow){position:relative}
-#cv{display:block;margin:auto;max-width:100%;height:min(calc(100dvh - 205px),calc((clamp(320px,34vw,460px) - 52px)*1.7778));aspect-ratio:9/16;border-radius:24px;box-shadow:0 24px 60px #0009}
+#cv{display:block;margin:auto;max-width:100%;height:min(calc(100dvh - 256px),calc((clamp(320px,34vw,460px) - 52px)*1.7778));aspect-ratio:9/16;border-radius:24px;box-shadow:0 24px 60px #0009}
 .ctl{display:flex;gap:12px;align-items:center;margin:16px 0 14px}
 .ctl input{flex:1;min-width:0;accent-color:var(--gold)}
 .ctl output{font-variant-numeric:tabular-nums;font-size:14px;color:#d3dfd9;white-space:nowrap}
@@ -144,7 +144,7 @@ progress{width:100%;height:12px;accent-color:var(--gold);margin-top:14px}
  body{padding-bottom:64px}
  .work{height:calc(100dvh - 64px)}
  aside{height:auto;padding:14px 18px}
- #cv{height:min(calc(100dvh - 300px),calc((100vw - 36px)*1.7778))}
+ #cv{height:min(calc(100dvh - 352px),calc((100vw - 36px)*1.7778))}
  header{padding:12px 16px 10px}
  nav{position:fixed;inset:auto 0 0;height:64px;padding:0 4px;background:var(--panel);border:0;border-top:1px solid var(--line);z-index:5;gap:0}
  nav button,nav .m{display:flex;flex:1;flex-direction:column;gap:1px;padding:7px 0 0;font-size:12.5px;line-height:1.5;border:0;border-top:3px solid transparent;margin:0}
@@ -157,6 +157,24 @@ progress{width:100%;height:12px;accent-color:var(--gold);margin-top:14px}
 }
 @media(max-width:560px){#themes{grid-template-columns:repeat(3,minmax(0,1fr))}.done{grid-template-columns:minmax(0,1fr)}.done video{max-width:190px;margin:auto}.card{padding:16px}.calc{gap:8px}.calc label{font-size:13px}dialog{padding:20px}}
 @media(prefers-reduced-motion:reduce){.prod{transition:none}}
+#safe{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:11px;background:#ffffff1c;color:#d9f5e7;padding:9px 12px;margin:0 0 10px;font-weight:600;font-size:15px}
+#safe:hover{background:#ffffff2e}
+#safe::before{content:"";width:10px;height:10px;border-radius:50%;background:#46d39a;flex:none}
+#safe.warn{color:#ffe9ac}#safe.warn::before{background:var(--gold)}
+#safe.bad{color:#ffd0c6}#safe.bad::before{background:#ff6b4f}
+#issues{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:10px}
+#issues li{display:flex;gap:14px;align-items:center;border-radius:14px;padding:13px 16px;background:var(--tip)}
+#issues li.bad{background:color-mix(in srgb,var(--red) 13%,var(--panel))}
+#issues li.ok{background:var(--tint)}
+#issues div{flex:1;min-width:0}
+#issues b,#issues small{display:block}
+#issues .btn{flex:none}
+#steps{margin:14px 0 0;padding:14px 18px 14px 36px;background:var(--tint);border-radius:14px;font-size:15px}
+#steps li+li{margin-top:5px}
+details.card{margin:22px 0 0;padding:0}
+details.card summary{cursor:pointer;font-weight:600;padding:15px 20px}
+details.card>div{padding:0 20px 18px}
+details.card .check{margin-top:10px}
 #gate{display:none}
 body.locked>:not(#gate){display:none!important}
 body.locked{padding:0}
@@ -198,10 +216,12 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
   <div class="scroll">
   <section data-p="pick">
     <h2>วันนี้จะขายอะไรดี</h2>
-    <p class="lead">เลือกจากสินค้ายอดนิยม หรือข้ามไปใส่สินค้าของคุณเอง</p>
+    <p class="lead">เลือกสินค้า ใส่รูปกับราคา แล้วกดสร้างคลิป</p>
     <div class="opts" id="cats" role="radiogroup" aria-label="กลุ่มสินค้า"></div>
     <div id="prods"></div>
-    <p class="hint" style="margin-top:18px">อันดับจาก FastMoss กันยายน 2569 เครื่องหมาย ~ คือค่าประมาณ เช็กราคาและค่านายหน้าในแอปก่อนโพสต์</p>
+    <p class="hint" id="catHint" style="margin-top:18px">คัดสินค้าราคา 50–300 บาทที่ตัดสินใจซื้อง่าย เรียงตามค่านายหน้าต่อชิ้น</p>
+    <details class="card"><summary>มีสินค้าอื่นในใจ เช็กก่อนว่าน่าทำไหม</summary><div id="score"></div></details>
+    <p class="hint" style="margin-top:14px">อันดับจาก FastMoss กันยายน 2569 เครื่องหมาย ~ คือค่าประมาณ เช็กราคาและค่านายหน้าในแอปก่อนโพสต์</p>
   </section>
   <section data-p="info" hidden>
     <h2>รูปและข้อมูลสินค้า</h2>
@@ -212,17 +232,19 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
       <div><b>ลากรูปหรือคลิปมาวาง หรือกดเพื่อเลือก</b><span>แนะนำ 3–5 ไฟล์ ใช้รูปที่ถ่ายเองหรือได้รับอนุญาต</span></div></label>
     <div id="thumbs"></div>
     <p class="hint" id="fileMsg" role="status"></p>
+    <div id="rights" hidden>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="own"><span>รูปและคลิปทั้งหมดถ่ายเองหรือได้รับอนุญาตแล้ว<br><small>รูปจากหน้าร้าน รีวิวลูกค้า หรือคลิปคนอื่น ต้องขออนุญาตก่อน</small></span></label>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="ai"><span>มีภาพหรือวิดีโอที่สร้างด้วย AI<br><small>คลิปจะติดป้ายบอก และเตือนให้เปิดป้าย AI ตอนโพสต์</small></span></label>
+    </div>
     <label class="f" for="name">ชื่อสินค้า</label>
     <input type="text" id="name" maxlength="50" placeholder="เช่น แก้วเก็บความเย็น">
     <div class="two">
       <div><label class="f" for="price">ราคาขาย (บาท)</label><input type="number" id="price" min="0" placeholder="199"></div>
       <div><label class="f" for="old">ราคาเต็ม <small>ถ้าลดราคา</small></label><input type="number" id="old" min="0" placeholder="390"></div>
     </div>
-    <h3>ขายผ่าน</h3>
-    <div class="opts" id="plats" role="radiogroup" aria-label="ขายผ่าน"></div>
-    <div id="shopee" class="card" style="margin:14px 0 0" hidden>
+    <div id="shopee" class="card" style="margin:20px 0 0">
       <div class="row"><a class="btn" id="shFind" target="_blank" rel="noopener">ค้นสินค้านี้ใน Shopee</a><a class="btn" href="https://affiliate.shopee.co.th/" target="_blank" rel="noopener">เปิด Shopee Affiliate</a></div>
-      <label class="f" for="link">ลิงก์นายหน้าของคุณ</label>
+      <label class="f" for="link">ลิงก์นายหน้า Shopee <small>ใช้ตอนโพสต์ Facebook หรือ YouTube</small></label>
       <input type="text" id="link" inputmode="url" maxlength="400" placeholder="วางลิงก์ที่ได้จาก Shopee Affiliate">
       <p class="hint" id="linkMsg" role="status"></p>
     </div>
@@ -233,6 +255,7 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
       <input type="text" id="p2" maxlength="45" aria-label="จุดเด่นข้อ 3">
     </div>
     <div class="row" id="chips"></div>
+    <p class="hint">ใส่เฉพาะข้อที่ตรงกับหน้าสินค้าจริง</p>
     <label class="f" for="hook">คำเปิดคลิป <small>ช่วง 3 วินาทีแรก</small></label>
     <div class="row"><input type="text" id="hook" maxlength="70"><button class="btn" id="shuffle">สุ่มคำใหม่</button></div>
   </section>
@@ -253,7 +276,7 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
       <button class="link" id="voiceDel" hidden>ลบเสียงพูด</button>
     </div>
     <p class="hint" id="voiceMsg" role="status"></p>
-    <label class="check"><input type="checkbox" id="ad" checked><span>แสดงป้าย “โฆษณา” ในคลิปและแคปชัน<br><small>บอกคนดูว่าคุณได้ค่านายหน้า และอย่าลืมเปิดตัวเลือกเปิดเผยเนื้อหาในแอปตอนโพสต์</small></span></label>
+    <label class="check"><input type="checkbox" id="ad" checked><span>แสดงป้าย “โฆษณา” ในคลิปและแคปชัน<br><small>บอกคนดูว่าคุณได้ค่านายหน้า ควรเปิดไว้เสมอ</small></span></label>
   </section>
   <section data-p="money" hidden>
     <h2>รายได้</h2>
@@ -273,18 +296,23 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
   <canvas id="glow" width="18" height="32" aria-hidden="true"></canvas>
   <canvas id="cv" width="1080" height="1920" role="img" aria-label="ตัวอย่างคลิป"></canvas>
   <div class="ctl"><button id="play" aria-label="เล่น"><svg class="a" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="ตำแหน่งในคลิป"><output id="time"></output></div>
+  <button id="safe" aria-haspopup="dialog"></button>
   <button class="go" id="make">สร้างคลิป</button>
   <p id="msg" role="alert"></p>
 </aside>
 
 
+<dialog id="check"><h2>ตรวจก่อนโพสต์</h2><p class="hint" style="margin:0">ช่วยจับคำและจุดที่มักผิดกฎ แต่ไม่ใช่คำปรึกษาทางกฎหมาย และอาจตรวจไม่พบทุกกรณี</p><ul id="issues"></ul>
+  <div class="row"><button class="btn solid" id="chkClose">กลับไปแก้</button><button class="btn" id="chkGo" hidden>ตรวจเองแล้ว สร้างต่อ</button></div></dialog>
 <dialog id="busy"><h2>กำลังสร้างคลิป</h2><progress id="prog" max="1" value="0"></progress>
   <p>เปิดหน้านี้ค้างไว้จนเสร็จ ใช้เวลาเท่าความยาวคลิป</p><button class="btn" id="cancel">ยกเลิก</button></dialog>
 <dialog id="done"><h2>คลิปเสร็จแล้ว</h2><div class="done"><video id="out" controls playsinline></video><div>
   <button class="go" id="share" style="margin-bottom:10px" hidden>แชร์หรือบันทึกลงรูปภาพ</button>
   <a class="go" id="dl">บันทึกคลิป</a>
-  <label class="f" for="cap">แคปชันพร้อมแฮชแท็ก</label><textarea id="cap" rows="9"></textarea>
+  <h3 style="margin-top:18px">จะโพสต์ที่ไหน</h3><div class="opts" id="capT" role="radiogroup" aria-label="แอปที่จะโพสต์"></div>
+  <label class="f" for="cap">แคปชัน</label><textarea id="cap" rows="8"></textarea>
   <div class="row" style="margin-top:10px"><button class="btn" id="copy">คัดลอกแคปชัน</button><button class="btn" id="close">กลับไปแก้คลิป</button></div>
+  <ol id="steps"></ol>
   <p class="hint" id="fmt"></p></div></div></dialog>
 
 <script>
@@ -307,10 +335,14 @@ const HOOKS=[
  d=>`กำลังหา${d.n}อยู่ใช่ไหม?`, d=>`อย่าเพิ่งซื้อ${d.n} ถ้ายังไม่ดูคลิปนี้`,
  d=>d.p?`งบ ${d.p} บาท ได้${d.n}แบบไหน?`:`${d.n}แบบไหนน่าซื้อ?`,
  d=>d.k>1?`${d.k} จุดเด่นของ${d.n}ที่ควรรู้`:`รู้จัก${d.n}ตัวนี้หรือยัง?`,
- d=>`หยุดก่อน! ใครอยากได้${d.n}มาดูทางนี้`];
+  d=>`ใครอยากได้${d.n}มาดูทางนี้`,
+  d=>d.k>1?`ก่อนซื้อ${d.n} เช็ก ${d.k} ข้อนี้`:`ก่อนซื้อ${d.n} ดูตรงไหนบ้าง?`,
+  d=>`ใครกำลังเลือก${d.n} เซฟไว้เลย`, d=>`${d.n}เหมาะกับใคร?`,
+  d=>d.p?`${d.n} ราคา ${d.p} บาท มีอะไรบ้าง?`:`${d.n}ชิ้นนี้น่าสนใจตรงไหน?`,
+  d=>`พาดู${d.n}ใกล้ ๆ ก่อนตัดสินใจ`];
 const FIELDS=['name','price','old','p0','p1','p2','hook','link'];
 
-const PLATS=[{n:'TikTok Shop'},{n:'Shopee'}];
+const PLATS=[{n:'TikTok'},{n:'Shopee Video'},{n:'Facebook / YouTube'}];
 let plat=0;
 let media=[], voice=null, theme=0, speed=1, music=0, hookI=0, hookAuto=true;
 let T=0, run=null, ac=null, exporting=false, mid=0;
@@ -331,23 +363,72 @@ function scenes(){
   const m=Math.max(SPEEDS[speed].v, voice?(voice.duration+.5)/base:0);
   let s=0; l.forEach(x=>{x.d*=m;x.s=s;s+=x.d}); l.total=s; return l;
 }
-const CTA=[{v:'สนใจกดที่ตะกร้าได้เลย',s:'สนใจกดดูที่ตะกร้าได้เลย'},{v:'สนใจสั่งซื้อ ดูลิงก์ใต้คลิป',s:'สนใจดูลิงก์ใต้คลิปได้เลย'}];
+const CTA={v:'สนใจกดดูสินค้าในโพสต์นี้',s:'สนใจกดดูสินค้าในโพสต์นี้ได้เลย'};
 function shopLink(){try{const u=new URL(val('link'));return u.protocol==='https:'&&/(^|\.)(shopee\.co\.th|shope\.ee)$/.test(u.hostname)?u.href:''}catch{return''}}
 function shopUI(){
-  $('shopee').hidden=plat!==1;const q=pick?pick.q:val('name');
+  const q=pick?pick.q:val('name');
   $('shFind').href='https://shopee.co.th/search?keyword='+encodeURIComponent(q||'สินค้าขายดี');
-  $('linkMsg').textContent=!val('link')?'ลิงก์จะไปอยู่ในแคปชันให้เอง':shopLink()?'ใส่ลิงก์ในแคปชันแล้ว บน TikTok และ Instagram ลิงก์ในแคปชันกดไม่ได้ ให้วางไว้ที่หน้าโปรไฟล์ด้วย':'ลิงก์นี้ไม่ใช่ลิงก์ Shopee ไทย ต้องขึ้นต้นด้วย https:// และเป็น shopee.co.th หรือ shope.ee';
+  $('linkMsg').textContent=!val('link')?'ขายใน TikTok หรือ Shopee Video ให้ติดตะกร้าในแอปแทน ไม่ต้องใช้ลิงก์นี้':shopLink()?'ใช้ลิงก์ได้ จะอยู่ในแคปชัน Facebook / YouTube เท่านั้น เพราะ TikTok และ Shopee ไม่ให้ชวนออกนอกแอป':'ลิงก์นี้ไม่ใช่ลิงก์ Shopee ไทย ต้องขึ้นต้นด้วย https:// และเป็น shopee.co.th หรือ shope.ee';
 }
 function script(){
   const o=[val('hook')]; if(val('name'))o.push('นี่คือ'+val('name')); o.push(...points());
   if(price())o.push(oldP()?`จากราคา ${baht(oldP())} บาท เหลือ ${baht(price())} บาท`:`ราคา ${baht(price())} บาท`);
-  o.push(CTA[plat].s); return o.filter(Boolean).join('\n');
+  o.push(CTA.s); return o.filter(Boolean).join('\n');
 }
 function caption(){
-  const tag=val('name').replace(/[^\p{L}\p{M}\p{N}]/gu,'');
-  return [val('hook'),'',...points().map(p=>'✅ '+p),price()?`💰 ${baht(price())} บาท${oldP()?` (จาก ${baht(oldP())})`:''} ราคาอาจเปลี่ยนแปลง`:'',
-   plat?(shopLink()?'🛒 สั่งซื้อที่ Shopee: '+shopLink():'🛒 ดูลิงก์ Shopee ที่หน้าโปรไฟล์'):'🛒 กดดูที่ตะกร้าได้เลย','',[$('ad').checked?'#โฆษณา':'',tag?'#'+tag:'','#ป้ายยา','#ของดีบอกต่อ',plat?'#Shopee':'#TikTokShop'].filter(Boolean).join(' ')]
+  const tag=val('name').replace(/[^\p{L}\p{M}\p{N}]/gu,''), fb=plat===2;
+  const buy=fb?(shopLink()?'🛒 สั่งซื้อที่ Shopee: '+shopLink():'🛒 ดูลิงก์สินค้าที่หน้าโปรไฟล์'):'🛒 กดดูที่ตะกร้าในคลิปได้เลย';
+  return [val('hook'),fb?buy:'','',...points().map(p=>'✅ '+p),price()?`💰 ${baht(price())} บาท${oldP()?` (จาก ${baht(oldP())})`:''} ราคาอาจเปลี่ยนแปลง`:'',
+   fb?'':buy,'',$('ad').checked?'โฆษณา: ผู้โพสต์ได้ค่านายหน้าเมื่อมีการสั่งซื้อ':'',hasAI()?'มีภาพที่สร้างด้วย AI':'',
+   [$('ad').checked?'#โฆษณา':'',tag?'#'+tag:'','#ป้ายยา','#ของดีบอกต่อ',['#TikTokShop','#ShopeeVideo','#Shopee'][plat]].filter(Boolean).join(' ')]
    .filter((x,i,a)=>x||a[i-1]).join('\n');
+}
+function steps(){
+  return [plat===2?(shopLink()?'กดลิงก์ในแคปชันดูว่าเปิดถูกสินค้า':'ยังไม่ได้ใส่ลิงก์นายหน้า ถ้าโพสต์เลยจะไม่ได้ค่านายหน้า'):'ติดตะกร้าเป็นสินค้าชิ้นเดียวกับในคลิป',
+   ['เปิด “เปิดเผยเนื้อหาโพสต์” แล้วเลือกเนื้อหาเชิงพาณิชย์','เช็กราคาในแอปอีกครั้งก่อนโพสต์','เปิดป้ายความร่วมมือหรือโปรโมชันแบบเสียเงิน ถ้าแอปมีให้เลือก'][plat],
+   hasAI()?'เปิดป้าย “สร้างด้วย AI” ในหน้าโพสต์':'','โพสต์คลิปนี้ครั้งเดียวต่อแอป และอย่าซื้อผ่านลิงก์ของตัวเอง'].filter(Boolean);
+}
+function drawCap(){$('cap').value=caption();$('copy').textContent='คัดลอกแคปชัน';$('steps').replaceChildren(...steps().map(t=>{const l=document.createElement('li');l.textContent=t;return l}))}
+
+/* ---------- ตรวจความเสี่ยง ----------
+ อิงตัวอย่างคำต้องห้ามในหลักเกณฑ์โฆษณาอาหารของ อย. และกฎชุมชน Shopee Video เป็นตัวช่วยเตือน ไม่ได้ครอบคลุมทุกกรณี
+ b=1 ต้องแก้ก่อนสร้าง */
+const RISKS=[
+ {b:1,w:'อ้างผลต่อโรคหรือสุขภาพ เสี่ยงผิดกฎหมายโฆษณา',x:/(?<!เก็บ|ดูแล|บำรุง)รักษา|หายขาด|หายปวด|แก้ปวด|บรรเทา|ป้องกันโรค|ลดความดัน|ลดน้ำตาล|ลดระดับน้ำตาล|เบาหวาน|มะเร็ง|โรคหัวใจ|ฆ่าเชื้อ|ต้านเชื้อ|ภูมิคุ้มกัน|ดีท็อก|detox|บำรุงสมอง|เพิ่มน้ำนม|โควิด|covid/},
+ {b:1,w:'อ้างผลต่อรูปร่างหรือผิว เสี่ยงผิดกฎหมายโฆษณา',x:/ลดน้ำหนัก|ลดความอ้วน|ลดพุง|สลายไขมัน|เบิร์นไขมัน|ผอมลง|ผอมไว|ผิวขาว|ขาวขึ้น|ขาวใส|ขาวไว|ลดริ้วรอย|ลดสิว|สิวหาย|ลดฝ้า|ฝ้าหาย|ยกกระชับ|ผมร่วง|เพิ่มขนาด/},
+ {b:1,w:'รับรองผลเกินจริง หรืออ้างหมอกับ อย.',x:/อย\.?(รับรอง|การันตี)|(หมอ|แพทย์|เภสัช)(แนะนำ|รับรอง|ยืนยัน)|ไม่มีผลข้างเคียง|ปลอดภัย100|เห็นผล(ทันที|ไว|เร็ว|จริง|ใน|100|ชัด)|การันตีผล|รับรองผล|ปาฏิหาริย์|วิเศษ/},
+ {b:1,w:'ชวนออกนอกแอป เสี่ยงโดนลบคลิป',x:/https?:|www\.|\.com|line(id|:|@)|ไลน์ไอดี|แอดไลน์|ทักไลน์|lazada|ลาซาด้า|0[689]\d-?\d{3}-?\d{4}/},
+ {w:'คำเกินจริง ใช้ได้เมื่อมีหลักฐานเท่านั้น',x:/ที่สุด|อันดับ(1|หนึ่ง)|สุดยอด|ดีเด็ด|100%|ของแท้/},
+ {w:'เร่งให้ซื้อ ใช้ได้เมื่อเป็นความจริงเท่านั้น',x:/วันสุดท้าย|ใกล้หมด|เหลือไม่(เยอะ|มาก)|หมดแล้วหมดเลย|ก่อน(ของ)?หมด|วันนี้เท่านั้น|รีบ(ซื้อ|กด)/},
+ {w:'พูดเหมือนเคยใช้ ใส่ได้เมื่อใช้จริงเท่านั้น',x:/(ใช้|ลอง|กิน|ทา)(มา)?แล้ว|ใช้เอง|ใช้จริง|(แม่|พ่อ|ลูก|แฟน)(ผม|ฉัน|เรา)?(ใช้|ชอบ)/}];
+const ownFiles=()=>media.some(m=>!m.stock&&!m.demo), hasAI=()=>$('ai').checked&&ownFiles();
+let made=[];try{made=JSON.parse(localStorage.getItem('clipmaker-made'))||[]}catch{}
+const day=()=>new Date().toLocaleDateString('sv'), clipKey=()=>[val('name'),val('hook'),...points()].join('|'), today=()=>made.filter(x=>x.d===day()).length;
+function audit(){
+  const o=[],go=id=>()=>{$('check').close();setTab('info');$(id).focus()};
+  if(ownFiles()&&!$('own').checked)o.push({b:1,must:1,t:'ยังไม่ได้ยืนยันสิทธิ์ใช้รูป',w:'ใช้รูปหรือคลิปคนอื่นโดยไม่ขออนุญาต เสี่ยงโดนฟ้องลิขสิทธิ์และโดนแบน',l:'ไปยืนยัน',f:go('own')});
+  [['name','ชื่อสินค้า'],['p0','จุดเด่น'],['p1','จุดเด่น'],['p2','จุดเด่น'],['hook','คำเปิดคลิป']].forEach(([id,n])=>{
+    let v=val(id);if(id==='hook'&&val('name'))v=v.split(val('name')).join(' ');
+    const z=v.toLowerCase().replace(/\s+/g,'');
+    RISKS.forEach(k=>{const m=z.match(k.x);if(m)o.push({b:k.b,t:`${n}มีคำว่า “${m[0]}”`,w:k.w,l:id==='name'?'แก้ชื่อ':id==='hook'?'เปลี่ยนคำเปิด':'ลบข้อนี้',
+      f:id==='name'?go('name'):()=>{stop();if(id==='hook'){hookAuto=true;hookI=(hookI+1)%HOOKS.length}else $(id).value='';refresh();drawAudit()}})})});
+  if(media.some(m=>m.stock))o.push({t:'ยังใช้ภาพประกอบ',w:'Shopee ต้องเห็นสินค้าจริงชัดเจนในคลิป ถ่ายเอง 3 รูปก็พอ',l:'ใส่รูปจริง',f:go('files')});
+  if(oldP()&&price()<oldP()*.3)o.push({t:'ส่วนลดเกิน 70%',w:'ราคาเต็มต้องเป็นราคาที่ขายจริง ไม่อย่างนั้นถือว่าหลอกลวง',l:'ตรวจราคา',f:go('old')});
+  if(!$('ad').checked)o.push({t:'ปิดป้ายโฆษณาไว้',w:'คนดูควรรู้ว่าคุณได้ค่านายหน้า',l:'เปิดป้าย',f:()=>{$('ad').checked=true;refresh();drawAudit()}});
+  if(val('name')&&made.some(x=>x.k===clipKey()))o.push({t:'เคยทำคลิปนี้แล้ว',w:'โพสต์คลิปเดิมซ้ำหรือแก้นิดเดียวเสี่ยงโดนลบ ใช้รูปและคำเปิดใหม่',l:'เปลี่ยนคำเปิด',f:()=>{hookAuto=true;hookI=(hookI+1)%HOOKS.length;refresh();drawAudit()}});
+  if(today()>=5)o.push({t:`วันนี้ทำแล้ว ${today()} คลิป`,w:'โพสต์ถี่มากอาจถูกมองว่าเป็นสแปม เก็บไว้โพสต์พรุ่งนี้ได้'});
+  return o.sort((a,b)=>(b.b||0)-(a.b||0));
+}
+function safeUI(){
+  const e=$('safe');if(!val('name')&&!media.length){e.hidden=true;return}
+  const o=audit(),b=o.filter(x=>x.b).length;e.hidden=false;e.className=b?'bad':o.length?'warn':'';
+  e.textContent=b?`ต้องแก้ ${b} จุดก่อนโพสต์`:o.length?`มีคำแนะนำ ${o.length} ข้อ`:'ไม่พบจุดเสี่ยง';
+}
+function drawAudit(ask=!$('chkGo').hidden){
+  const o=audit(),li=(c,t,w,l,f)=>{const e=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');e.className=c;b.textContent=t;s.textContent=w;d.append(b,s);e.append(d);
+    if(l){const x=document.createElement('button');x.className='btn';x.textContent=l;x.onclick=f;e.append(x)}return e};
+  $('issues').replaceChildren(...(o.length?o.map(x=>li(x.b?'bad':'',x.t,x.w,x.l,x.f)):[li('ok','ไม่พบจุดเสี่ยง','อ่านทวนให้ตรงกับหน้าสินค้าอีกครั้งก่อนโพสต์')]));
+  const bad=o.some(x=>x.b);$('chkGo').hidden=!ask||o.some(x=>x.must);$('chkGo').textContent=bad?'ตรวจเองแล้ว สร้างต่อ':'สร้างคลิป';$('chkClose').textContent=o.length?'กลับไปแก้':'ปิด';
 }
 
 /* ---------- วาดภาพ ---------- */
@@ -426,11 +507,13 @@ function render(t){
       g.fillStyle=th.bi;g.textAlign='center';g.textBaseline='alphabetic';setF(46,600);g.fillText('ลด',0,-28);setF(84);g.fillText(pc+'%',0,50)},.14)}
   }
   if(c.k==='cta'){
-    title(CTA[plat].v,540,450,{t:lt,size:112,lines:2});
+    title(CTA.v,540,450,{t:lt,size:112,lines:2});
     pop(200,1420+Math.sin(lt*7)*26,back((lt-.3)/.35),()=>{g.shadowColor='#0006';g.shadowBlur=30;g.fillStyle=th.a;g.strokeStyle=th.b;g.lineWidth=12;g.lineJoin='round';g.beginPath();[[-42,-130],[42,-130],[42,10],[105,10],[0,130],[-105,10],[-42,10]].forEach(q=>g.lineTo(...q));g.closePath();g.stroke();g.shadowBlur=0;g.fill()});
   }
+  S.forEach((x,k)=>{const n=S.length,bw=(980-(n-1)*12)/n,bx=50+k*(bw+12);rr(bx,118,bw,9,5,'#ffffff66');const f=clamp((t-x.s)/x.d);if(f>0)rr(bx,118,Math.max(9,bw*f),9,5,'#fff')});
   if($('ad').checked){setF(34,600);const s='โฆษณา · มีค่านายหน้า',w=g.measureText(s).width+48;rr(50,150,w,62,31,'#000a');g.fillStyle='#fff';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(s,74,193)}
-  if(media.length&&media[i%media.length].stock){setF(34,600);const s='ภาพประกอบ',w=g.measureText(s).width+48,x=$('ad').checked?112+g.measureText('โฆษณา · มีค่านายหน้า').width:50;rr(x,150,w,62,31,'#000a');g.fillStyle='#fff';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(s,x+24,193)}
+  const mark=media.length&&media[i%media.length].stock?'ภาพประกอบ':hasAI()?'มีภาพจาก AI':'';
+  if(mark){setF(34,600);const s=mark,w=g.measureText(s).width+48,x=$('ad').checked?112+g.measureText('โฆษณา · มีค่านายหน้า').width:50;rr(x,150,w,62,31,'#000a');g.fillStyle='#fff';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(s,x+24,193)}
   if(lt<.12&&i>0){g.fillStyle=`rgba(255,255,255,${.55*(1-lt/.12)})`;g.fillRect(0,0,W,H)}
   if(!exporting){$('glow').getContext('2d').drawImage(cv,0,0,18,32);$('seek').value=t/S.total;$('time').textContent=`${t.toFixed(1)} / ${S.total.toFixed(1)} วิ`}
   return S.total;
@@ -492,10 +575,11 @@ async function addFiles(fs){
     }catch{bad.push(f.name)}
   }
   $('fileMsg').textContent=bad.length?`เปิดไฟล์นี้ไม่ได้: ${bad.join(', ')} ลองแปลงเป็น JPG หรือ MP4 ก่อน`:'';
-  if(mid>n0)media=media.filter(m=>!m.stock&&!m.demo);
+  if(mid>n0){media=media.filter(m=>!m.stock&&!m.demo);$('own').checked=false}
   thumbs();refresh();
 }
 function thumbs(){
+  $('rights').hidden=!ownFiles();
   $('thumbs').replaceChildren(...media.map((m,i)=>{
     const d=document.createElement('div');d.className='th';const c=document.createElement('canvas');c.width=168;c.height=208;
     const r=Math.max(168/m.w,208/m.h);c.getContext('2d').drawImage(m.el,(168-m.w*r)/2,(208-m.h*r)/2,m.w*r,m.h*r);
@@ -538,11 +622,12 @@ const CATS=[
   {id:'perfume',e:[7,18],base:182,n:'น้ำหอมขวดพกพา',q:'LOVEPOTION น้ำหอม 10 ml',r:'182',day:4543,p:['ขวด 10 มล. พกง่าย','ใช้ได้ทุกเพศ','ฉีดเติมระหว่างวันได้'],s:'หยิบจากกระเป๋า ฉีดข้อมือ แล้วเล่ากลิ่นที่ได้จริง'},
   {id:'seed',e:[5,12],base:3,n:'เมล็ดผักซองเล็ก',q:'เมล็ดผักสวนครัว ซองทดลองปลูก',r:'3–6',day:4007,p:['ซองเล็ก ลองปลูกก่อนได้','ปลูกในกระถางได้','มีผักหลายชนิด'],s:'หยอดเมล็ด รดน้ำ แล้วถ่ายต้นอ่อนทุกวันมาต่อกัน'}]}];
 let cat=0,pick=null;
+const VIEWS=[{n:'แนะนำ',l:CATS.flatMap(c=>c.l).filter(o=>o.base>=50&&o.base<=300).sort((a,b)=>b.base*(b.c||b.e[0])-a.base*(a.c||a.e[0])).slice(0,8)},...CATS];
 /* ---------- รายได้ ---------- */
 const amt=v=>v<10?(Math.floor(v*10)/10).toString():baht(Math.floor(v));
 const per=(o,n)=>!o.base?'–':(o.c?[o.c]:o.e).map(c=>amt(o.base*c*n/100)).join('–');
 function calc(){
-  $('cWho').textContent=pick?`คิดจาก${pick.n} ${plat?'อัตรานี้มาจาก TikTok Shop ให้ใส่ราคาและอัตราของ Shopee แทน':'แก้ตัวเลขให้ตรงกับในแอปได้'}`:'ใส่ราคาและค่านายหน้าของสินค้าที่สนใจ';
+  $('cWho').textContent=pick?`คิดจาก${pick.n} อัตรานี้มาจาก TikTok Shop ถ้าขายใน Shopee ให้ใส่ตัวเลขจากหน้า Affiliate แทน`:'ใส่ราคาและค่านายหน้าของสินค้าที่สนใจ';
   const p=+$('cP').value,c=+$('cR').value,n=+$('cN').value,u=p*c/100;
   $('cOut').textContent=u>0?`ชิ้นละ ${amt(u)} บาท ขาย ${baht(n)} ชิ้นได้ ${amt(u*n)} บาทต่อเดือน`:'ใส่ราคาและค่านายหน้าจากแอปเพื่อคำนวณ';
   $('cNote').textContent=(u>0?`อยากได้ 1,000 บาท ต้องขาย ${baht(Math.ceil(1000/u-1e-9))} ชิ้น `:'')+(pick&&pick.avg?`ที่ผ่านมา ยอดขายสินค้านี้เฉลี่ยแล้วได้ราว ${pick.avg} บาทต่อครีเอเตอร์ 1 คน`:'')+(pick&&!pick.c?'อัตรานี้เป็นค่าต่ำสุดของช่วงประมาณการ ดูอัตราจริงในแอป':'');
@@ -599,7 +684,8 @@ function art(o,v,size){
 const stock=o=>[0,1,2].map(v=>({id:++mid,el:art(o,v,1000),w:1000,h:1000,stock:true}));
 
 function drawProds(){
-  $('prods').replaceChildren(...CATS[cat].l.map((o,i)=>{
+  $('catHint').hidden=cat!==0;
+  $('prods').replaceChildren(...VIEWS[cat].l.map((o,i)=>{
     const b=document.createElement('button'),add=(t,x)=>{const e=document.createElement(t);e.textContent=x;b.append(e)};
     b.className='prod';b.setAttribute('aria-pressed',pick===o);
     add('b',o.n);
@@ -613,24 +699,24 @@ function choose(o){
   const own=media.some(m=>!m.demo&&!m.stock),mine=val('name')&&!CATS.some(c=>c.l.some(x=>x.n===val('name')))&&!media.some(m=>m.demo);
   if(mine&&!confirm('แทนที่ข้อมูลสินค้าที่พิมพ์ไว้?'))return;
   stop();pick=o;media=own?media.filter(m=>!m.demo&&!m.stock):stock(o);
-  $('name').value=o.n;$('price').value=$('old').value=$('link').value='';o.p.forEach((t,i)=>$('p'+i).value=t);hookAuto=true;
+  $('name').value=o.n;$('price').value=$('old').value=$('link').value='';o.p.forEach((t,i)=>$('p'+i).value=t);hookAuto=true;hookI=made.length%HOOKS.length;$('own').checked=$('ai').checked=false;
   $('shots').textContent=`ไอเดียถ่าย${o.n}: ${o.s}`;
   $('need').textContent='ใส่ภาพประกอบให้แล้ว เปลี่ยนเป็นรูปสินค้าจริงจะน่าเชื่อถือกว่า จากนั้นใส่ราคาปัจจุบันและแก้จุดเด่นให้ตรงกับสินค้า';
   $('copyKey').textContent='คัดลอกคำค้น: '+o.q;$('picked').hidden=false;
   $('cP').value=o.base||'';$('cR').value=o.c||o.e[0];calc();
-  drawProds();thumbs();refresh();jump('hook');
+  drawProds();thumbs();refresh();setTab('info');jump('hook');
 }
 $('copyKey').onclick=async()=>{const t=document.createElement('textarea');try{await navigator.clipboard.writeText(pick.q)}catch{t.value=pick.q;document.body.append(t);t.select();document.execCommand('copy');t.remove()}$('copyKey').textContent='คัดลอกแล้ว: '+pick.q};
 function unpick(){pick=null;$('picked').hidden=true;$('cP').value=$('cR').value='';calc();drawProds()}
 
 /* ---------- หน้าจอ ---------- */
 function save(){try{localStorage.setItem('clipmaker',JSON.stringify({f:FIELDS.map(val),theme,speed,music,hookI,hookAuto,plat,ad:$('ad').checked}))}catch{}}
-function refresh(){autoHook();shopUI();$('script').textContent=script();$('msg').textContent='';if(!run)render(T);save();foot();clearTimeout(themeT);if(tab==='style')themeT=setTimeout(paintThemes,250)}
+function refresh(){autoHook();shopUI();$('script').textContent=script();$('msg').textContent='';if(!run)render(T);save();foot();safeUI();clearTimeout(themeT);if(tab==='style')themeT=setTimeout(paintThemes,250)}
 function jump(kind,i=0){if(run)return;const c=scenes().find(x=>x.k===kind&&(kind!=='point'||x.i===i));if(c){T=c.s+Math.min(1.3,c.d*.6);render(T)}}
 function radios(box,list,get,set){
   $(box).replaceChildren(...list.map((o,i)=>{const l=document.createElement('label'),r=document.createElement('input'),s=document.createElement('span');
     r.type='radio';r.name=box;r.className='sr';r.checked=get()===i;s.textContent=o.n;
-    r.onchange=()=>{if(box==='cats'){set(i);drawProds();return}const was=!!run;stop();set(i);refresh();if(was||box==='musics')start(box==='musics'?0:Math.min(T,scenes().total-.1))};l.append(r,s);if(o.a){const c=document.createElement('canvas');c.width=270;c.height=480;l.append(c)}return l}));
+    r.onchange=()=>{if(box==='cats'){set(i);drawProds();return}if(box==='capT'){set(i);drawCap();save();return}const was=!!run;stop();set(i);refresh();if(was||box==='musics')start(box==='musics'?0:Math.min(T,scenes().total-.1))};l.append(r,s);if(o.a){const c=document.createElement('canvas');c.width=270;c.height=480;l.append(c)}return l}));
 }
 /* แท็บ */
 const TABS=['pick','info','style','money','clip'],NEXT={pick:['info','ใส่รูปและข้อมูล'],info:['style','เลือกสไตล์และเสียง'],style:['clip','ดูคลิป'],money:['pick','กลับไปเลือกสินค้า']};
@@ -653,14 +739,20 @@ document.querySelectorAll('nav button').forEach(b=>{b.onclick=()=>setTab(b.datas
   const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const l=TABS.slice(0,small()?5:4),t=l[(l.indexOf(tab)+d+l.length)%l.length];setTab(t);document.querySelector(`nav [data-t=${t}]`).focus()}});
 $('next').onclick=()=>setTab(NEXT[tab][0]);
 addEventListener('resize',()=>{if(tab==='clip'&&!small())setTab('style');else foot()});
-function allRadios(){radios('cats',CATS,()=>cat,i=>cat=i);drawProds();drawIncome();radios('themes',THEMES,()=>theme,i=>theme=i);radios('plats',PLATS,()=>plat,i=>{plat=i;calc();setTimeout(()=>jump('cta'))});radios('speeds',SPEEDS,()=>speed,i=>speed=i);radios('musics',MUSICS,()=>music,i=>music=i)}
+function allRadios(){radios('cats',VIEWS,()=>cat,i=>cat=i);drawProds();drawIncome();radios('themes',THEMES,()=>theme,i=>theme=i);radios('capT',PLATS,()=>plat,i=>plat=i);radios('speeds',SPEEDS,()=>speed,i=>speed=i);radios('musics',MUSICS,()=>music,i=>music=i)}
 FIELDS.forEach(id=>{const k=id==='hook'?['hook']:id==='link'?['cta']:id[0]==='p'&&id.length===2?['point',+id[1]]:['price'];
   $(id).addEventListener('input',()=>{if(id==='hook')hookAuto=!val('hook');refresh();const p=k[0]==='point'?points().indexOf(val(id)):0;jump(k[0],p)});
 });
 CHIPS.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent='+ '+t;b.onclick=()=>{
   const e=['p0','p1','p2'].find(i=>!val(i));if(!e||points().includes(t))return;$(e).value=t;refresh();jump('point',points().indexOf(t))};$('chips').append(b)});
 $('shuffle').onclick=()=>{hookI=(hookI+1)%HOOKS.length;hookAuto=true;refresh();jump('hook')};
-$('ad').onchange=refresh;
+$('ad').onchange=$('own').onchange=$('ai').onchange=refresh;
+$('safe').onclick=()=>{drawAudit(false);$('check').showModal()};
+$('chkClose').onclick=()=>$('check').close();
+$('chkGo').onclick=()=>{$('check').close();make(true)};
+{const Q=['ขายได้เกิน 1,000 ชิ้นต่อเดือน','มีคลิปรีวิวคู่แข่งไม่ถึง 100 คลิป','ราคา 50–300 บาท','มีป้าย Extra Commission','เป็นร้าน Mall หรือรีวิวดีและมีของพร้อมส่ง'],m=document.createElement('p');m.className='money';m.style.margin='14px 0 0';m.setAttribute('role','status');
+ const say=()=>{const n=$('score').querySelectorAll('input:checked').length;m.textContent=n>=4?`${n}/5 น่าทำ`:n===3?'3/5 พอทำได้':n?`${n}/5 ลองหาตัวอื่นก่อน`:'ติ๊กข้อที่ใช่'};
+ $('score').append(...Q.map(t=>{const l=document.createElement('label'),i=document.createElement('input'),x=document.createElement('span');l.className='check';i.type='checkbox';i.onchange=say;x.textContent=t;l.append(i,x);return l}),m);say()}
 $('files').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('on')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('on')});
@@ -689,10 +781,12 @@ $('rec').onclick=async()=>{
 /* สร้างไฟล์ */
 let abort=null,outUrl=null,outFile=null;
 $('share').onclick=async()=>{try{await navigator.share({files:[outFile]})}catch(e){if(e.name!=='AbortError')$('fmt').textContent='แชร์ไม่สำเร็จ ใช้ปุ่มบันทึกเป็นไฟล์แทน'}};
-$('make').onclick=async()=>{
+$('make').onclick=()=>make();
+async function make(ok){
   if(mic){$('msg').textContent='กดหยุดอัดเสียงก่อน';return}
   if(!media.length){$('msg').textContent='ใส่รูปหรือคลิปสินค้าอย่างน้อย 1 ไฟล์ก่อน';if(!small())setTab('info');return}
   if(!val('name')){$('msg').textContent='ใส่ชื่อสินค้าก่อน';if(!small()){setTab('info');$('name').focus()}return}
+  if(!ok&&audit().some(x=>x.b)){drawAudit(true);$('check').showModal();return}
   const type=window.MediaRecorder&&['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
   if(!type){$('msg').textContent='เบราว์เซอร์นี้สร้างวิดีโอไม่ได้ เปิดด้วย Chrome หรือ Edge รุ่นล่าสุด';return}
   stop();exporting=true;$('prog').value=0;$('busy').showModal();
@@ -715,13 +809,14 @@ $('make').onclick=async()=>{
   const mp4=type.includes('mp4');if(outUrl)URL.revokeObjectURL(outUrl);
   const blob=new Blob(parts,{type:type.split(';')[0]});outUrl=URL.createObjectURL(blob);
   $('out').src=$('dl').href=outUrl;$('dl').download=(val('name').replace(/[\\/:*?"<>|]/g,'')||'clip')+(mp4?'.mp4':'.webm');
-  $('cap').value=caption();$('copy').textContent='คัดลอกแคปชัน';
-  $('fmt').textContent=`${mp4?'MP4':'WebM'} 1080×1920 ขนาด ${(blob.size/1048576).toFixed(1)} MB${mp4?'':' ถ้าแอปไม่รับไฟล์นี้ ให้เปิดโปรแกรมด้วย Chrome หรือ Edge รุ่นล่าสุดเพื่อได้ MP4'}`;
+  made.push({k:clipKey(),d:day()});made=made.slice(-200);try{localStorage.setItem('clipmaker-made',JSON.stringify(made))}catch{}
+  drawCap();safeUI();
+  $('fmt').textContent=`วันนี้ทำแล้ว ${today()} คลิป ${mp4?'MP4':'WebM'} 1080×1920 ขนาด ${(blob.size/1048576).toFixed(1)} MB${mp4?'':' ถ้าแอปไม่รับไฟล์นี้ ให้เปิดโปรแกรมด้วย Chrome หรือ Edge รุ่นล่าสุดเพื่อได้ MP4'}`;
   outFile=new File([blob],$('dl').download,{type:blob.type});
   let can=false;try{can=matchMedia('(pointer:coarse)').matches&&!!navigator.canShare&&navigator.canShare({files:[outFile]})}catch{}
   $('share').hidden=!can;$('dl').textContent=can?'บันทึกเป็นไฟล์':'บันทึกคลิป';$('dl').classList.toggle('alt',can);
   $('done').showModal();
-};
+}
 $('cancel').onclick=()=>abort&&abort('user');
 $('busy').oncancel=e=>{e.preventDefault();abort&&abort('user')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&abort)abort('hidden')});
@@ -745,7 +840,7 @@ $('demo').onclick=()=>{
   const v={name:'แก้วเก็บความเย็น',price:199,old:390,p0:'เก็บความเย็นได้นาน',p1:'ฝาปิดแน่น พกพาสะดวก',p2:'มีให้เลือก 3 สี'};
   $('link').value='';for(const k in v)$(k).value=v[k];hookAuto=true;hookI=0;T=0;$('fileMsg').textContent='';unpick();thumbs();refresh();start(0);if(small())setTab('clip');
 };
-$('reset').onclick=()=>{if(!confirm('ล้างรูปและข้อมูลทั้งหมด?'))return;stop();media=[];voice=null;FIELDS.forEach(f=>$(f).value='');hookAuto=true;$('voiceDel').hidden=true;$('voiceMsg').textContent=$('fileMsg').textContent='';T=1.2;unpick();thumbs();refresh()};
+$('reset').onclick=()=>{if(!confirm('ล้างรูปและข้อมูลทั้งหมด?'))return;stop();media=[];voice=null;FIELDS.forEach(f=>$(f).value='');hookAuto=true;$('voiceDel').hidden=true;$('voiceMsg').textContent=$('fileMsg').textContent='';$('own').checked=$('ai').checked=false;T=1.2;unpick();thumbs();refresh()};
 
 try{const s=JSON.parse(localStorage.getItem('clipmaker'));if(s){FIELDS.forEach((f,i)=>$(f).value=s.f[i]||'');theme=THEMES[s.theme]?s.theme:0;speed=SPEEDS[s.speed]?s.speed:1;music=MUSICS[s.music]?s.music:0;hookI=s.hookI||0;plat=PLATS[s.plat]?s.plat:0;hookAuto=s.hookAuto;$('ad').checked=s.ad}}catch{}
 /* ล็อกอิน: ค่าใน LOCK มาจาก set-password.ps1 ค่าว่างคือไม่ล็อก
