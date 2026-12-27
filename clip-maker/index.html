@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ป้ายยา คลิปเมกเกอร์</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ป้ายยา">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Kanit:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -122,6 +126,7 @@ aside>:not(#glow){position:relative}
 #play.on .b{display:block}
 .go{display:block;width:100%;border:0;border-radius:14px;background:var(--gold);color:#1c1600;font:700 19px/1.4 var(--ui);padding:14px;text-align:center;text-decoration:none}
 .go:hover{background:#ffc833}
+a.go.alt{background:var(--hover);color:var(--ink)}
 #msg{background:#5a1b10;color:#ffe3dc;border-radius:10px;padding:9px 14px;margin:12px 0 0;text-align:center}
 #msg:empty{display:none}
 dialog{border:0;border-radius:22px;padding:28px;width:min(760px,calc(100vw - 32px));color:var(--ink);background:var(--panel)}
@@ -152,11 +157,31 @@ progress{width:100%;height:12px;accent-color:var(--gold);margin-top:14px}
 }
 @media(max-width:560px){#themes{grid-template-columns:repeat(3,minmax(0,1fr))}.done{grid-template-columns:minmax(0,1fr)}.done video{max-width:190px;margin:auto}.card{padding:16px}.calc{gap:8px}.calc label{font-size:13px}dialog{padding:20px}}
 @media(prefers-reduced-motion:reduce){.prod{transition:none}}
+#gate{display:none}
+body.locked>:not(#gate){display:none!important}
+body.locked{padding:0}
+body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100dvh;overflow:auto;padding:20px;background:var(--stage);color-scheme:dark}
+#gate form{width:min(380px,calc(100vw - 40px));color:#eef5f1}
+#gate .brand{display:inline-block;margin:0 0 22px;font-size:26px}
+#gate h1{font:700 26px/1.4 var(--ui);margin:0 0 6px}
+#gate input:not([type=checkbox]){width:100%;border:1px solid #38483f;border-radius:11px;padding:12px 14px;background:#15211c;color:#eef5f1}
+#gate .check{margin:18px 0}
+#gate .go:disabled{opacity:.6}
+#gateMsg{color:#ffb3a3;margin:12px 0 0}
 </style>
 </head>
-<body data-tab="pick">
+<body data-tab="pick" class="locked">
+<div id="gate"><form id="gateForm">
+  <div class="brand">ป้ายยา</div>
+  <h1>เข้าสู่โปรแกรม</h1>
+  <label class="f" for="gE">อีเมล</label><input type="email" id="gE" autocomplete="username" required>
+  <label class="f" for="gP">รหัสผ่าน</label><input type="password" id="gP" autocomplete="current-password" required>
+  <label class="check"><input type="checkbox" id="gR"><span>จำเครื่องนี้ไว้</span></label>
+  <button class="go" id="gB">เข้าใช้งาน</button>
+  <p id="gateMsg" role="alert"></p>
+</form></div>
 <div class="work">
-  <header><div class="brand">ป้ายยา</div><button class="link" id="demo">ดูตัวอย่าง</button><button class="link" id="reset">เริ่มใหม่</button></header>
+  <header><div class="brand">ป้ายยา</div><button class="link" id="demo">ดูตัวอย่าง</button><button class="link" id="reset">เริ่มใหม่</button><button class="link" id="lock" hidden>ออก</button></header>
   <nav role="tablist" aria-label="ขั้นตอน">
     <button role="tab" data-t="pick"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 12H4zM9 11V6a3 3 0 0 1 6 0v5"/></svg>สินค้า</button>
     <button role="tab" data-t="info"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-4 3 2 4-4 5 5"/></svg>ข้อมูล</button>
@@ -250,6 +275,7 @@ progress{width:100%;height:12px;accent-color:var(--gold);margin-top:14px}
 <dialog id="busy"><h2>กำลังสร้างคลิป</h2><progress id="prog" max="1" value="0"></progress>
   <p>เปิดหน้านี้ค้างไว้จนเสร็จ ใช้เวลาเท่าความยาวคลิป</p><button class="btn" id="cancel">ยกเลิก</button></dialog>
 <dialog id="done"><h2>คลิปเสร็จแล้ว</h2><div class="done"><video id="out" controls playsinline></video><div>
+  <button class="go" id="share" style="margin-bottom:10px" hidden>แชร์หรือบันทึกลงรูปภาพ</button>
   <a class="go" id="dl">บันทึกคลิป</a>
   <label class="f" for="cap">แคปชันพร้อมแฮชแท็ก</label><textarea id="cap" rows="9"></textarea>
   <div class="row" style="margin-top:10px"><button class="btn" id="copy">คัดลอกแคปชัน</button><button class="btn" id="close">กลับไปแก้คลิป</button></div>
@@ -362,7 +388,7 @@ function drawMedia(m,i,p,lt){
   const s=m.el, w=m.w, h=m.h, dir=i%2?-1:1, k0=1+.16*(1-out(lt/.35)), z=(dir>0?1+.09*p:1.09-.09*p)*k0;
   const cover=(c,cw,ch,zz)=>{const r=Math.max(cw/w,ch/h)*zz;c.drawImage(s,(cw-w*r)/2,(ch-h*r)/2,w*r,h*r)};
   if(w/h<.72){cover(g,W,H,z);return}
-  if(!m.bg||m.video){m.bg=m.bg||Object.assign(document.createElement('canvas'),{width:108,height:192});const c=m.bg.getContext('2d');c.filter='blur(7px)';cover(c,108,192,1.25);c.filter='none';c.fillStyle='#0003';c.fillRect(0,0,108,192)}
+  if(!m.bg||m.video){m.bg=m.bg||Object.assign(document.createElement('canvas'),{width:108,height:192});const c=m.bg.getContext('2d');if('filter' in c){c.filter='blur(7px)';cover(c,108,192,1.25);c.filter='none'}else{const n=document.createElement('canvas');n.width=9;n.height=16;const q=n.getContext('2d');q.imageSmoothingQuality='high';cover(q,9,16,1.25);c.imageSmoothingQuality='high';c.drawImage(n,0,0,108,192)}c.fillStyle='#0003';c.fillRect(0,0,108,192)}
   g.imageSmoothingQuality='high';g.drawImage(m.bg,0,0,W,H);
   const r=Math.min(980/w,1150/h), dw=w*r, dh=h*r;
   g.save();g.translate(540+dir*(1-out(lt/.35))*260,940);g.scale(k0,k0);g.beginPath();g.roundRect(-dw/2,-dh/2,dw,dh,46);g.clip();
@@ -655,7 +681,8 @@ $('rec').onclick=async()=>{
 };
 
 /* สร้างไฟล์ */
-let abort=null,outUrl=null;
+let abort=null,outUrl=null,outFile=null;
+$('share').onclick=async()=>{try{await navigator.share({files:[outFile]})}catch(e){if(e.name!=='AbortError')$('fmt').textContent='แชร์ไม่สำเร็จ ใช้ปุ่มบันทึกเป็นไฟล์แทน'}};
 $('make').onclick=async()=>{
   if(mic){$('msg').textContent='กดหยุดอัดเสียงก่อน';return}
   if(!media.length){$('msg').textContent='ใส่รูปหรือคลิปสินค้าอย่างน้อย 1 ไฟล์ก่อน';if(!small())setTab('info');return}
@@ -684,6 +711,9 @@ $('make').onclick=async()=>{
   $('out').src=$('dl').href=outUrl;$('dl').download=(val('name').replace(/[\\/:*?"<>|]/g,'')||'clip')+(mp4?'.mp4':'.webm');
   $('cap').value=caption();$('copy').textContent='คัดลอกแคปชัน';
   $('fmt').textContent=`${mp4?'MP4':'WebM'} 1080×1920 ขนาด ${(blob.size/1048576).toFixed(1)} MB${mp4?'':' ถ้าแอปไม่รับไฟล์นี้ ให้เปิดโปรแกรมด้วย Chrome หรือ Edge รุ่นล่าสุดเพื่อได้ MP4'}`;
+  outFile=new File([blob],$('dl').download,{type:blob.type});
+  let can=false;try{can=matchMedia('(pointer:coarse)').matches&&!!navigator.canShare&&navigator.canShare({files:[outFile]})}catch{}
+  $('share').hidden=!can;$('dl').textContent=can?'บันทึกเป็นไฟล์':'บันทึกคลิป';$('dl').classList.toggle('alt',can);
   $('done').showModal();
 };
 $('cancel').onclick=()=>abort&&abort('user');
@@ -712,6 +742,32 @@ $('demo').onclick=()=>{
 $('reset').onclick=()=>{if(!confirm('ล้างรูปและข้อมูลทั้งหมด?'))return;stop();media=[];voice=null;FIELDS.forEach(f=>$(f).value='');hookAuto=true;$('voiceDel').hidden=true;$('voiceMsg').textContent=$('fileMsg').textContent='';T=1.2;unpick();thumbs();refresh()};
 
 try{const s=JSON.parse(localStorage.getItem('clipmaker'));if(s){FIELDS.forEach((f,i)=>$(f).value=s.f[i]||'');theme=THEMES[s.theme]?s.theme:0;speed=SPEEDS[s.speed]?s.speed:1;music=MUSICS[s.music]?s.music:0;hookI=s.hookI||0;plat=PLATS[s.plat]?s.plat:0;hookAuto=s.hookAuto;$('ad').checked=s.ad}}catch{}
+/* ล็อกอิน: ค่าใน LOCK มาจาก set-password.ps1 ค่าว่างคือไม่ล็อก
+   กันคนทั่วไปเท่านั้น โค้ดหน้านี้เปิดสาธารณะ ห้ามเก็บข้อมูลลับไว้ในไฟล์ */
+const LOCK={s:'+pCj+dvqs/cokg2bCwSoYg==',v:'SmVdMYV5emPqJLfCB2PfY0Pxk0Wziw3VnWBLO3BN7HY='};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function derive(e,p){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(e.trim().toLowerCase()+'\n'+p),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unb(LOCK.s),iterations:600000},k,256));
+}
+async function opens(k){try{return !!k&&b64(await crypto.subtle.digest('SHA-256',unb(k)))===LOCK.v}catch{return false}}
+const KEY='clipmaker-key';
+function unlock(){document.body.classList.remove('locked');$('lock').hidden=!LOCK.v;$('gP').value='';$('gateMsg').textContent=''}
+async function checkLock(){
+  if(!LOCK.v)return unlock();
+  let k='';try{k=sessionStorage.getItem(KEY)||localStorage.getItem(KEY)}catch{}
+  if(await opens(k))unlock();else{document.body.classList.add('locked');$('gE').focus()}
+}
+$('gateForm').onsubmit=async e=>{
+  e.preventDefault();$('gB').disabled=true;$('gateMsg').textContent='';
+  try{const k=await derive($('gE').value,$('gP').value);
+    if(await opens(k)){try{($('gR').checked?localStorage:sessionStorage).setItem(KEY,k)}catch{}unlock()}
+    else{$('gateMsg').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';$('gP').select()}
+  }catch{$('gateMsg').textContent='เบราว์เซอร์นี้ตรวจรหัสไม่ได้ ลองใช้ Chrome หรือ Edge รุ่นล่าสุด'}
+  $('gB').disabled=false;
+};
+$('lock').onclick=()=>{stop();try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY)}catch{}checkLock()};
+checkLock();
 allRadios();calc();T=1.2;setTab('pick');refresh();
 if(document.fonts)Promise.all([document.fonts.load('800 80px Kanit','กA1'),document.fonts.load('600 80px Kanit','กA1')]).then(()=>{if(!run)render(T);paintThemes()}).catch(()=>{});
 </script>
