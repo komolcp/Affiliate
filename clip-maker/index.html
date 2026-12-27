@@ -165,7 +165,11 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
 #gate .brand{display:inline-block;margin:0 0 22px;font-size:26px}
 #gate h1{font:700 26px/1.4 var(--ui);margin:0 0 6px}
 #gate input:not([type=checkbox]){width:100%;border:1px solid #38483f;border-radius:11px;padding:12px 14px;background:#15211c;color:#eef5f1}
-#gate .check{margin:18px 0}
+#gate .check{margin:12px 0}
+#gate #gR{margin-top:3px}
+#gateForm .go{margin-top:18px}
+#gHint:empty{display:none}
+#gHint{color:#ffd76a}
 #gate .go:disabled{opacity:.6}
 #gateMsg{color:#ffb3a3;margin:12px 0 0}
 </style>
@@ -176,6 +180,8 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
   <h1>เข้าสู่โปรแกรม</h1>
   <label class="f" for="gE">อีเมล</label><input type="email" id="gE" autocomplete="username" required>
   <label class="f" for="gP">รหัสผ่าน</label><input type="password" id="gP" autocomplete="current-password" required>
+  <p class="hint" id="gHint" role="status"></p>
+  <label class="check"><input type="checkbox" id="gS"><span>แสดงรหัสผ่าน</span></label>
   <label class="check"><input type="checkbox" id="gR"><span>จำเครื่องนี้ไว้</span></label>
   <button class="go" id="gB">เข้าใช้งาน</button>
   <p id="gateMsg" role="alert"></p>
@@ -744,7 +750,7 @@ $('reset').onclick=()=>{if(!confirm('ล้างรูปและข้อม�
 try{const s=JSON.parse(localStorage.getItem('clipmaker'));if(s){FIELDS.forEach((f,i)=>$(f).value=s.f[i]||'');theme=THEMES[s.theme]?s.theme:0;speed=SPEEDS[s.speed]?s.speed:1;music=MUSICS[s.music]?s.music:0;hookI=s.hookI||0;plat=PLATS[s.plat]?s.plat:0;hookAuto=s.hookAuto;$('ad').checked=s.ad}}catch{}
 /* ล็อกอิน: ค่าใน LOCK มาจาก set-password.ps1 ค่าว่างคือไม่ล็อก
    กันคนทั่วไปเท่านั้น โค้ดหน้านี้เปิดสาธารณะ ห้ามเก็บข้อมูลลับไว้ในไฟล์ */
-const LOCK={s:'+pCj+dvqs/cokg2bCwSoYg==',v:'SmVdMYV5emPqJLfCB2PfY0Pxk0Wziw3VnWBLO3BN7HY='};
+const LOCK={s:'6viNU1MaYq9fXL2SnKJUyg==',v:'va879+WfnhkYLMRw8cuFB32TbevMi1lg010oe9g+PUo='};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 async function derive(e,p){
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(e.trim().toLowerCase()+'\n'+p),'PBKDF2',false,['deriveBits']);
@@ -752,7 +758,7 @@ async function derive(e,p){
 }
 async function opens(k){try{return !!k&&b64(await crypto.subtle.digest('SHA-256',unb(k)))===LOCK.v}catch{return false}}
 const KEY='clipmaker-key';
-function unlock(){document.body.classList.remove('locked');$('lock').hidden=!LOCK.v;$('gP').value='';$('gateMsg').textContent=''}
+function unlock(){document.body.classList.remove('locked');$('lock').hidden=!LOCK.v;$('gP').value='';$('gP').type='password';$('gS').checked=false;$('gHint').textContent='';$('gateMsg').textContent=''}
 async function checkLock(){
   if(!LOCK.v)return unlock();
   let k='';try{k=sessionStorage.getItem(KEY)||localStorage.getItem(KEY)}catch{}
@@ -766,6 +772,9 @@ $('gateForm').onsubmit=async e=>{
   }catch{$('gateMsg').textContent='เบราว์เซอร์นี้ตรวจรหัสไม่ได้ ลองใช้ Chrome หรือ Edge รุ่นล่าสุด'}
   $('gB').disabled=false;
 };
+$('gS').onchange=()=>{$('gP').type=$('gS').checked?'text':'password'};
+const hint=e=>{$('gHint').textContent=/[^\x20-\x7e]/.test($('gP').value)?'กำลังพิมพ์ภาษาไทย เปลี่ยนแป้นพิมพ์เป็นอังกฤษก่อน':e.getModifierState&&e.getModifierState('CapsLock')?'เปิด Caps Lock อยู่':''};
+$('gP').addEventListener('keyup',hint);$('gP').addEventListener('input',hint);
 $('lock').onclick=()=>{stop();try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY)}catch{}checkLock()};
 checkLock();
 allRadios();calc();T=1.2;setTab('pick');refresh();
