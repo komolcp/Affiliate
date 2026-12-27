@@ -169,8 +169,8 @@ progress{width:100%;height:12px;accent-color:var(--gold);margin-top:14px}
 #issues div{flex:1;min-width:0}
 #issues b,#issues small{display:block}
 #issues .btn{flex:none}
-#steps{margin:14px 0 0;padding:14px 18px 14px 36px;background:var(--tint);border-radius:14px;font-size:15px}
-#steps li+li{margin-top:5px}
+#steps,.steps{margin:14px 0 0;padding:14px 18px 14px 36px;background:var(--tint);border-radius:14px;font-size:15px}
+#steps li+li,.steps li+li{margin-top:5px}
 details.card{margin:22px 0 0;padding:0}
 details.card summary{cursor:pointer;font-weight:600;padding:15px 20px}
 details.card>div{padding:0 20px 18px}
@@ -231,9 +231,10 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
       <svg viewBox="0 0 24 24"><path d="M12 16V5M7.5 9 12 4.5 16.5 9M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
       <div><b>ลากรูปหรือคลิปมาวาง หรือกดเพื่อเลือก</b><span>แนะนำ 3–5 ไฟล์ ใช้รูปที่ถ่ายเองหรือได้รับอนุญาต</span></div></label>
     <div id="thumbs"></div>
+    <button class="btn" id="aiOpen" style="margin-top:12px">ไม่มีวิดีโอ? ให้ AI ช่วยทำจากรูปของคุณ</button>
     <p class="hint" id="fileMsg" role="status"></p>
     <div id="rights" hidden>
-      <label class="check" style="margin-top:14px"><input type="checkbox" id="own"><span>รูปและคลิปทั้งหมดถ่ายเองหรือได้รับอนุญาตแล้ว<br><small>รูปจากหน้าร้าน รีวิวลูกค้า หรือคลิปคนอื่น ต้องขออนุญาตก่อน</small></span></label>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="own"><span>รูปและคลิปทั้งหมดเป็นของฉัน หรือได้รับอนุญาตแล้ว<br><small>รูปจากหน้าร้าน รีวิวลูกค้า หรือคลิปคนอื่น ต้องขออนุญาตก่อน แม้จะเอาไปให้ AI แปลงต่อ</small></span></label>
       <label class="check" style="margin-top:12px"><input type="checkbox" id="ai"><span>มีภาพหรือวิดีโอที่สร้างด้วย AI<br><small>คลิปจะติดป้ายบอก และเตือนให้เปิดป้าย AI ตอนโพสต์</small></span></label>
     </div>
     <label class="f" for="name">ชื่อสินค้า</label>
@@ -304,6 +305,13 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
 
 <dialog id="check"><h2>ตรวจก่อนโพสต์</h2><p class="hint" style="margin:0">ช่วยจับคำและจุดที่มักผิดกฎ แต่ไม่ใช่คำปรึกษาทางกฎหมาย และอาจตรวจไม่พบทุกกรณี</p><ul id="issues"></ul>
   <div class="row"><button class="btn solid" id="chkClose">กลับไปแก้</button><button class="btn" id="chkGo" hidden>ตรวจเองแล้ว สร้างต่อ</button></div></dialog>
+<dialog id="aiBox"><h2>ให้ AI ช่วยทำภาพและวิดีโอ</h2>
+  <h3 style="margin-top:14px">อยากได้อะไร</h3><div class="opts" id="aiMode" role="radiogroup" aria-label="อยากได้อะไร"></div>
+  <div id="aiStyleBox"><h3>สไตล์</h3><div class="opts" id="aiStyle" role="radiogroup" aria-label="สไตล์"></div></div>
+  <p class="hint" id="aiWarn" role="status" style="color:var(--red)"></p>
+  <label class="f" for="aiText">คำสั่งพร้อมใช้</label><textarea id="aiText" rows="8"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn solid" id="aiCopy">คัดลอกคำสั่ง</button><a class="btn" id="aiGo" target="_blank" rel="noopener"></a><button class="btn" id="aiClose">ปิด</button></div>
+  <ol id="aiSteps" class="steps"></ol></dialog>
 <dialog id="busy"><h2>กำลังสร้างคลิป</h2><progress id="prog" max="1" value="0"></progress>
   <p>เปิดหน้านี้ค้างไว้จนเสร็จ ใช้เวลาเท่าความยาวคลิป</p><button class="btn" id="cancel">ยกเลิก</button></dialog>
 <dialog id="done"><h2>คลิปเสร็จแล้ว</h2><div class="done"><video id="out" controls playsinline></video><div>
@@ -401,6 +409,75 @@ const RISKS=[
  {w:'คำเกินจริง ใช้ได้เมื่อมีหลักฐานเท่านั้น',x:/ที่สุด|อันดับ(1|หนึ่ง)|สุดยอด|ดีเด็ด|100%|ของแท้/},
  {w:'เร่งให้ซื้อ ใช้ได้เมื่อเป็นความจริงเท่านั้น',x:/วันสุดท้าย|ใกล้หมด|เหลือไม่(เยอะ|มาก)|หมดแล้วหมดเลย|ก่อน(ของ)?หมด|วันนี้เท่านั้น|รีบ(ซื้อ|กด)/},
  {w:'พูดเหมือนเคยใช้ ใส่ได้เมื่อใช้จริงเท่านั้น',x:/(ใช้|ลอง|กิน|ทา)(มา)?แล้ว|ใช้เอง|ใช้จริง|(แม่|พ่อ|ลูก|แฟน)(ผม|ฉัน|เรา)?(ใช้|ชอบ)/}];
+/* ---------- คำสั่ง AI ----------
+ x ฉาก, h ผู้เล่าเรื่อง, t น้ำเสียง */
+const AIM=[{n:'วิดีโอเงียบ มาใส่ต่อที่นี่'},{n:'วิดีโอมีเสียงพูด'},{n:'ภาพ 3 รูป'},{n:'ไอเดียเพจ'}];
+const AIS=[
+ {n:'มินิมอล',x:'โต๊ะสีอ่อน แสงธรรมชาติจากหน้าต่าง ของในฉากน้อยชิ้น',h:'มือผู้ใหญ่หยิบและสาธิตสินค้า ไม่เห็นหน้า',t:'สบาย ๆ ชัดเจน'},
+ {n:'ของใช้พูดได้',x:'บ้านในโลกการ์ตูน 3 มิติ สีอุ่น',h:'ของใช้เก่าในบ้านที่มีหน้าตาและแขนเล็ก ๆ บ่นปัญหาแบบขำ ๆ แล้วแนะนำสินค้า',t:'ขี้บ่นแต่น่ารัก'},
+ {n:'ผักพูดได้',x:'ครัวในโลกการ์ตูน 3 มิติ แสงเช้า',h:'ผักสดที่มีหน้าตา คุยกันเรื่องงานครัวแล้วแนะนำสินค้า',t:'ร่าเริง'},
+ {n:'การ์ตูนแม่ลูก',x:'ห้องนั่งเล่นในโลกการ์ตูน 3 มิติ โทนพาสเทล',h:'ตัวการ์ตูนคุณแม่ มีลูกน้อยเป็นตัวการ์ตูนอยู่ใกล้ ๆ อย่างปลอดภัย',t:'อ่อนโยน'},
+ {n:'โกดังสินค้า',x:'โกดังสะอาด ชั้นวางกล่องเรียงเป็นแถว ภาพสมจริง',h:'พนักงานโกดังวัยผู้ใหญ่เปิดกล่องหยิบสินค้าให้ดู',t:'กระฉับกระเฉง'},
+ {n:'บูทในห้าง',x:'บูทสินค้าในห้างสว่าง ๆ ไม่มีชื่อห้างหรือโลโก้ร้าน ภาพสมจริง',h:'พนักงานขายวัยผู้ใหญ่ยืนข้างชั้นวางแล้วสาธิตสินค้า',t:'สุภาพ เป็นมิตร'},
+ {n:'เพื่อนแนะนำ',x:'ห้องนั่งเล่นหรือโต๊ะเครื่องแป้ง แสงธรรมชาติ ภาพสมจริง',h:'ผู้หญิงไทยวัยทำงานพูดกับกล้องเหมือนคุยกับเพื่อน',t:'เป็นกันเอง'},
+ {n:'แฟชั่น',x:'ถนนคาเฟ่ช่วงเย็น ฉากหลังเบลอ ภาพสมจริง',h:'นางแบบวัยผู้ใหญ่ รูปร่างทั่วไป แต่งตัวสุภาพ เดินและหมุนตัวให้เห็นทรงเสื้อผ้า',t:'มั่นใจ'},
+ {n:'โต๊ะไอที',x:'โต๊ะทำงานเรียบร้อย ไฟอ่อน ๆ ภาพสมจริง',h:'คนทำงานวัยผู้ใหญ่สาธิตการใช้งานทีละขั้น',t:'ตรงประเด็น'},
+ {n:'ครัวและอาหาร',x:'ครัวบ้านไทย เห็นไอร้อนและเนื้ออาหารใกล้ ๆ ภาพสมจริง',h:'มือผู้ใหญ่เตรียมและจัดจาน',t:'ชวนหิว'},
+ {n:'สวนและช่าง',x:'สวนหลังบ้านหรือโต๊ะช่าง แสงแดดเช้า ภาพสมจริง',h:'ผู้ชายไทยวัยกลางคนสาธิตการใช้งานจริง',t:'ใจเย็น น่าเชื่อถือ'},
+ {n:'สัตว์เลี้ยง',x:'ห้องนั่งเล่นมีสัตว์เลี้ยงสุขภาพดี ภาพสมจริง',h:'เจ้าของวัยผู้ใหญ่ใช้สินค้ากับสัตว์เลี้ยงอย่างอ่อนโยน',t:'อบอุ่น'}];
+let aiM=0,aiS=0,aiNext=false;
+function aiPrompt(){
+  const n=val('name')||'[ชื่อสินค้า]',P=points(),z=AIS[aiS],pr=price()?`${baht(price())} บาท`:'';
+  if(aiM===3)return `ช่วยวางแผนเพจ Facebook สำหรับแนะนำสินค้าและรับค่านายหน้า
+สินค้าหลัก: ${n}
+ขอ 5 แนวเพจที่ต่างกัน แต่ละแนวบอก
+1. ชื่อเพจที่จำง่าย ไม่ใช้ชื่อหรือเครื่องหมายการค้าของแบรนด์อื่น
+2. กลุ่มคนดูและปัญหาที่เขาเจอ
+3. ตัวละครหรือเอกลักษณ์ประจำเพจที่คิดขึ้นใหม่ ไม่เลียนแบบตัวละครหรือคนจริง
+4. หัวข้อโพสต์ 10 เรื่อง แบ่งเป็นให้ความรู้ 6 เรื่อง แนะนำสินค้า 4 เรื่อง
+5. ข้อดีและข้อเสียของแนวนี้
+จบด้วยแนวที่แนะนำสำหรับคนทำคนเดียวที่มีเวลาวันละ 30 นาที ห้ามรับประกันรายได้หรือแต่งตัวเลขสถิติ`;
+  const solo=/บรา|ชุดชั้นใน|กางเกงใน|ยกทรง/.test(n);
+  const who=solo?'ถ่ายเฉพาะสินค้าวางหรือพับ ไม่มีคนสวมใส่':z.h;
+  const rule=`กติกาสำคัญ
+- สินค้าต้องเหมือนรูปที่แนบทุกอย่าง ทั้งรูปทรง สี ขนาด ฉลาก และจำนวนชิ้น ห้ามเพิ่มความสามารถที่ไม่ได้บอก
+- ห้ามอ้างผลต่อโรค สุขภาพ ผิว หรือรูปร่าง ห้ามภาพก่อนและหลังใช้ที่เกินจริง
+- ห้ามพูดว่าเคยใช้แล้ว ห้ามแต่งรีวิว ส่วนลด หรือบอกว่าของใกล้หมด
+- ตัวละครต้องคิดขึ้นใหม่ ห้ามเหมือนคนจริง คนดัง หรือตัวละครของค่ายใด และไม่มีโลโก้แบรนด์อื่น`;
+  const base=`สินค้า: ${n}
+จุดเด่น: ${P.length?P.join(' / '):'[ใส่จุดเด่นจากหน้าสินค้า]'}
+ฉาก: ${z.x}
+ผู้เล่าเรื่อง: ${who}
+อารมณ์: ${z.t}`;
+  if(aiM===2)return `ใช้รูปสินค้าที่แนบเป็นต้นแบบ สร้างภาพแนวตั้ง 9:16 จำนวน 3 ภาพ เป็นชุดเดียวกัน
+${base}
+
+ภาพที่ 1: สินค้าเด่นกลางภาพ เห็นชัดทั้งชิ้น
+ภาพที่ 2: ${P[0]?`กำลังใช้งาน สื่อถึง “${P[0]}”`:'กำลังใช้งานสินค้า'}
+ภาพที่ 3: ภาพใกล้ เห็นวัสดุและรายละเอียด
+เว้นที่ว่างด้านบนและล่างไว้ใส่ข้อความ ห้ามมีตัวหนังสือที่เพิ่มขึ้นมาในภาพ
+
+${rule}`;
+  const say=[val('hook'),...(P.length?P:['[จุดเด่น]']),CTA.s],act=['เปิดเรื่องด้วยปัญหาหรือคำถาม เห็นสินค้าภายใน 2 วินาทีแรก',...(P.length?P:['']).map(x=>x?`สาธิตให้เห็น “${x}”`:'สาธิตการใช้งาน'),'วางสินค้าเด่นกลางภาพ แล้วจบ'];
+  return `ใช้รูปสินค้าที่แนบเป็นต้นแบบ สร้างวิดีโอแนวตั้ง 9:16 แบบ storyboard ${act.length} ฉาก ฉากละ 2–4 วินาที ตัวละครและฉากต้องต่อเนื่องกัน
+${base}
+
+${act.map((a,i)=>`ฉากที่ ${i+1}: ${a}${aiM===1?`\n  พูดภาษาไทย: “${say[i]}”`:''}`).join('\n')}
+${aiM===1?`${pr?`ห้ามพูดราคา เพราะราคาเปลี่ยนได้\n`:''}พูดตามบทเท่านั้น ออกเสียงไทยชัด เสียงบรรยากาศเบา ๆ ไม่ใช้เพลงที่มีลิขสิทธิ์`:'ไม่มีเสียงพูดและไม่มีเพลง'}
+ห้ามมีตัวหนังสือที่เพิ่มขึ้นมาในวิดีโอ
+ถ้าสร้างได้สั้นกว่านี้ ให้ทำทีละฉากโดยใช้ตัวละครและฉากเดิม
+
+${rule}`;
+}
+function drawAI(){
+  $('aiStyleBox').hidden=aiM===3;$('aiText').value=aiPrompt();$('aiCopy').textContent='คัดลอกคำสั่ง';
+  const flow=aiM<2;$('aiGo').textContent=flow?'เปิด Google Flow':'เปิด Gemini';$('aiGo').href=flow?'https://flow.google.com/':'https://gemini.google.com/app';
+  const bad=audit().filter(x=>x.b&&!x.must).length;
+  $('aiWarn').textContent=aiM===3?'':!val('name')?'ใส่ชื่อสินค้าและจุดเด่นก่อน คำสั่งจะครบให้เอง':bad?'ข้อความสินค้ามีคำเสี่ยง แก้ก่อนแล้วค่อยใช้คำสั่งนี้':'';
+  $('aiSteps').replaceChildren(...(aiM===3?['คัดลอกคำสั่ง แล้ววางใน Gemini','เลือกแนวที่ทำได้ต่อเนื่อง แล้วเริ่มเพจเดียวก่อน']:
+   ['คัดลอกคำสั่ง แล้วเปิดเครื่องมือ','แนบรูปสินค้าที่ถ่ายเองหรือได้รับอนุญาต แล้ววางคำสั่ง','ดูว่าสินค้าในภาพตรงกับของจริง ถ้าเพี้ยนให้สร้างใหม่',
+    aiM===1?'บันทึกแล้วโพสต์ได้เลย พร้อมเขียนว่าเป็นโฆษณา และเปิดป้าย AI':'บันทึกไฟล์ แล้วนำมาใส่ในหน้านี้ โปรแกรมจะใส่ข้อความ เพลง และป้าย AI ให้']).map(t=>{const l=document.createElement('li');l.textContent=t;return l}));
+}
 const ownFiles=()=>media.some(m=>!m.stock&&!m.demo), hasAI=()=>$('ai').checked&&ownFiles();
 let made=[];try{made=JSON.parse(localStorage.getItem('clipmaker-made'))||[]}catch{}
 const day=()=>new Date().toLocaleDateString('sv'), clipKey=()=>[val('name'),val('hook'),...points()].join('|'), today=()=>made.filter(x=>x.d===day()).length;
@@ -575,7 +652,7 @@ async function addFiles(fs){
     }catch{bad.push(f.name)}
   }
   $('fileMsg').textContent=bad.length?`เปิดไฟล์นี้ไม่ได้: ${bad.join(', ')} ลองแปลงเป็น JPG หรือ MP4 ก่อน`:'';
-  if(mid>n0){media=media.filter(m=>!m.stock&&!m.demo);$('own').checked=false}
+  if(mid>n0){media=media.filter(m=>!m.stock&&!m.demo);$('own').checked=false;if(aiNext){$('ai').checked=true;aiNext=false}}
   thumbs();refresh();
 }
 function thumbs(){
@@ -716,7 +793,7 @@ function jump(kind,i=0){if(run)return;const c=scenes().find(x=>x.k===kind&&(kind
 function radios(box,list,get,set){
   $(box).replaceChildren(...list.map((o,i)=>{const l=document.createElement('label'),r=document.createElement('input'),s=document.createElement('span');
     r.type='radio';r.name=box;r.className='sr';r.checked=get()===i;s.textContent=o.n;
-    r.onchange=()=>{if(box==='cats'){set(i);drawProds();return}if(box==='capT'){set(i);drawCap();save();return}const was=!!run;stop();set(i);refresh();if(was||box==='musics')start(box==='musics'?0:Math.min(T,scenes().total-.1))};l.append(r,s);if(o.a){const c=document.createElement('canvas');c.width=270;c.height=480;l.append(c)}return l}));
+    r.onchange=()=>{if(box==='cats'){set(i);drawProds();return}if(box==='aiMode'||box==='aiStyle'){set(i);drawAI();return}if(box==='capT'){set(i);drawCap();save();return}const was=!!run;stop();set(i);refresh();if(was||box==='musics')start(box==='musics'?0:Math.min(T,scenes().total-.1))};l.append(r,s);if(o.a){const c=document.createElement('canvas');c.width=270;c.height=480;l.append(c)}return l}));
 }
 /* แท็บ */
 const TABS=['pick','info','style','money','clip'],NEXT={pick:['info','ใส่รูปและข้อมูล'],info:['style','เลือกสไตล์และเสียง'],style:['clip','ดูคลิป'],money:['pick','กลับไปเลือกสินค้า']};
@@ -747,6 +824,9 @@ CHIPS.forEach(t=>{const b=document.createElement('button');b.className='chip';b.
   const e=['p0','p1','p2'].find(i=>!val(i));if(!e||points().includes(t))return;$(e).value=t;refresh();jump('point',points().indexOf(t))};$('chips').append(b)});
 $('shuffle').onclick=()=>{hookI=(hookI+1)%HOOKS.length;hookAuto=true;refresh();jump('hook')};
 $('ad').onchange=$('own').onchange=$('ai').onchange=refresh;
+$('aiOpen').onclick=()=>{stop();if(pick)aiS=[0,1,7,8,9,0][CATS.findIndex(c=>c.l.includes(pick))];radios('aiMode',AIM,()=>aiM,i=>aiM=i);radios('aiStyle',AIS,()=>aiS,i=>aiS=i);drawAI();$('aiBox').showModal()};
+$('aiClose').onclick=()=>$('aiBox').close();
+$('aiCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('aiText').value)}catch{$('aiText').select();document.execCommand('copy')}$('aiCopy').textContent='คัดลอกแล้ว';if(aiM!==3)aiNext=true};
 $('safe').onclick=()=>{drawAudit(false);$('check').showModal()};
 $('chkClose').onclick=()=>$('check').close();
 $('chkGo').onclick=()=>{$('check').close();make(true)};
