@@ -354,13 +354,14 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
 
 <dialog id="check"><h2>ตรวจก่อนโพสต์</h2><p class="hint" style="margin:0">ช่วยจับคำและจุดที่มักผิดกฎ แต่ไม่ใช่คำปรึกษาทางกฎหมาย และอาจตรวจไม่พบทุกกรณี</p><ul id="issues"></ul>
   <div class="row"><button class="btn solid" id="chkClose">กลับไปแก้</button><button class="btn" id="chkGo" hidden>ตรวจเองแล้ว สร้างต่อ</button></div></dialog>
-<dialog id="conn"><h2>เชื่อมต่อ Shopee</h2>
-  <p class="hint" style="margin:0">ทำครั้งเดียวบนคอม รหัส Shopee จะอยู่ในบัญชี Google ของคุณเท่านั้น ห้ามใส่ Secret ในหน้านี้</p>
+<dialog id="conn"><h2>เชื่อมต่อ Telegram และ Shopee</h2>
+  <p class="hint" style="margin:0">ทำครั้งเดียวบนคอม ใช้ Telegram อย่างเดียวก่อนได้ รหัสบอตและ Secret จะอยู่ในบัญชี Google ของคุณเท่านั้น ห้ามใส่ในหน้านี้</p>
   <ol>
-    <li>เปิด <a href="https://affiliate.shopee.co.th/open_api" target="_blank" rel="noopener">Shopee Affiliate Open API</a> แล้วดูว่ามี App ID กับ Secret หรือไม่ ถ้าไม่มีต้องขอสิทธิ์จาก Shopee ก่อน</li>
+    <li>ใน Telegram เปิด <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> ส่ง <b>/newbot</b> ตั้งชื่อ แล้วจะได้รหัสบอต ใช้บอตใหม่เท่านั้น อย่าใช้บอตที่มีอยู่แล้ว</li>
     <li>เปิด <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Google Apps Script</a> ลบโค้ดเดิม แล้ววางโค้ดตัวเชื่อม <button class="chip" id="gsCopy">คัดลอกโค้ดตัวเชื่อม</button></li>
-    <li>ไปที่ การตั้งค่าโปรเจ็กต์ → คุณสมบัติของสคริปต์ เพิ่ม <b>APP_ID</b> และ <b>APP_SECRET</b></li>
-    <li>กลับไปหน้าโค้ด เลือกฟังก์ชัน <b>setup</b> แล้วกดเรียกใช้ จะได้รหัสเชื่อมต่อในบันทึก</li>
+    <li>ไปที่ การตั้งค่าโปรเจ็กต์ → คุณสมบัติของสคริปต์ เพิ่ม <b>TG_TOKEN</b> เป็นรหัสบอต ถ้ามี <a href="https://affiliate.shopee.co.th/open_api" target="_blank" rel="noopener">Shopee Open API</a> ให้เพิ่ม <b>APP_ID</b> และ <b>APP_SECRET</b> ด้วย</li>
+    <li>กลับไปหน้าโค้ด เลือกฟังก์ชัน <b>setup</b> แล้วกดเรียกใช้ จะได้รหัส 2 ตัวในบันทึก</li>
+    <li>เปิดบอตของคุณใน Telegram กด Start ส่ง <b>รหัสผูก 8 หลัก</b> แล้วกลับมาเรียกใช้ฟังก์ชัน <b>telegram</b></li>
     <li>กด ทำให้ใช้งานได้ → เว็บแอป ดำเนินการในฐานะ <b>ฉัน</b> ผู้มีสิทธิ์เข้าถึง <b>ทุกคน</b> แล้วคัดลอก URL</li></ol>
   <label class="f" for="cu">URL เว็บแอป</label><input type="text" id="cu" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
   <label class="f" for="ck">รหัสเชื่อมต่อ</label><input type="password" id="ck" autocomplete="off">
@@ -375,17 +376,17 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
   <ol id="aiSteps" class="steps"></ol></dialog>
 <dialog id="batch"><h2>ทำหลายคลิปรวดเดียว</h2>
   <p class="hint" style="margin:0">เลือกได้ครั้งละ 5 สินค้า ใช้สไตล์ เพลง และความเร็วที่ตั้งไว้ แต่ละคลิปใช้คำเปิดไม่ซ้ำกัน</p>
-  <ul class="list" id="bL"></ul><p class="hint" id="bMsg" role="status"></p>
+  <ul class="list" id="bL"></ul><label class="check" id="bTgL" style="margin-top:0" hidden><input type="checkbox" id="bTg" checked><span>เสร็จแล้วส่งเข้า Telegram ให้อนุมัติ</span></label><p class="hint" id="bMsg" role="status"></p>
   <div class="row" style="margin-top:14px"><button class="btn solid" id="bGo"></button><button class="btn" id="bClose">ปิด</button></div></dialog>
 <dialog id="clips"><h2>คลิปรอบนี้</h2><p class="hint" id="cHint" role="status" style="margin:0"></p><ul class="list" id="cL"></ul>
-  <div class="row"><button class="btn solid" id="cAll"></button><button class="btn" id="clClose">ปิด</button></div></dialog>
+  <div class="row"><button class="btn solid" id="cAll"></button><button class="btn" id="tgAll" hidden></button><button class="btn" id="clClose">ปิด</button></div></dialog>
 <dialog id="poster"><h2>สร้างภาพโฆษณา</h2><div class="post"><div><canvas id="pv" width="1080" height="1350" role="img" aria-label="ตัวอย่างภาพโฆษณา"></canvas></div><div>
   <h3>แบบภาพ</h3><div class="opts" id="pL" role="radiogroup" aria-label="แบบภาพ"></div>
   <h3>ขนาด</h3><div class="opts" id="pS" role="radiogroup" aria-label="ขนาด"></div>
   <h3>สี</h3><div class="opts" id="pC" role="radiogroup" aria-label="สี"></div>
   <label class="f" for="pH">พาดหัว</label><div class="row"><input type="text" id="pH" maxlength="60"><button class="btn" id="pHn">เปลี่ยนคำ</button><button class="btn" id="pPic">เปลี่ยนรูป</button></div>
   <p class="hint" id="pMsg" role="status"></p>
-  <div class="row" style="margin-top:14px"><button class="btn solid" id="pSave">บันทึกภาพ</button><button class="btn" id="pCap">คัดลอกแคปชัน</button><button class="btn" id="pClose">ปิด</button></div></div></div></dialog>
+  <div class="row" style="margin-top:14px"><button class="btn solid" id="pSave">บันทึกภาพ</button><button class="btn" id="pCap">คัดลอกแคปชัน</button><button class="btn" id="pTg" hidden>ส่งไป Telegram</button><button class="btn" id="pClose">ปิด</button></div></div></div></dialog>
 <dialog id="busy"><h2 id="busyT">กำลังสร้างคลิป</h2><progress id="prog" max="1" value="0"></progress>
   <p>เปิดหน้านี้ค้างไว้จนเสร็จ ใช้เวลาเท่าความยาวคลิป</p><button class="btn" id="cancel">ยกเลิก</button></dialog>
 <dialog id="done"><h2>คลิปเสร็จแล้ว</h2><div class="done"><video id="out" controls playsinline></video><div>
@@ -393,7 +394,7 @@ body.locked #gate{display:grid;grid-column:1/-1;place-content:center;height:100d
   <a class="go" id="dl">บันทึกคลิป</a>
   <h3 style="margin-top:18px">จะโพสต์ที่ไหน</h3><div class="opts" id="capT" role="radiogroup" aria-label="แอปที่จะโพสต์"></div>
   <label class="f" for="cap">แคปชัน</label><textarea id="cap" rows="8"></textarea>
-  <div class="row" style="margin-top:10px"><button class="btn" id="copy">คัดลอกแคปชัน</button><button class="btn" id="close">ปิด</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="copy">คัดลอกแคปชัน</button><button class="btn" id="tgS" hidden>ส่งไป Telegram ให้อนุมัติ</button><button class="btn" id="close">ปิด</button></div>
   <ol id="steps"></ol>
   <h3 style="margin-top:18px">โพสต์แล้วกดบันทึกไว้</h3><div class="row" id="postT"></div><p class="hint" id="postM" role="status"></p>
   <p class="hint" id="fmt"></p></div></div></dialog>
@@ -449,7 +450,7 @@ function scenes(){
 const CTA={v:'สนใจกดดูสินค้าในโพสต์นี้',s:'สนใจกดดูสินค้าในโพสต์นี้ได้เลย'};
 function shopLink(){try{const u=new URL(val('link'));return u.protocol==='https:'&&/(^|\.)(shopee\.co\.th|shope\.ee)$/.test(u.hostname)?u.href:''}catch{return''}}
 function shopUI(){
-  const q=pick&&pick.full||val('name');$('mkLink').hidden=!conn||!shopLink()||shopLink()===(pick&&pick.link);
+  const q=pick&&pick.full||val('name');$('mkLink').hidden=!sh()||!shopLink()||shopLink()===(pick&&pick.link);
   $('shFind').href='https://shopee.co.th/search?keyword='+encodeURIComponent(q||'สินค้าขายดี');
   $('linkMsg').textContent=!val('link')?'ขายใน TikTok หรือ Shopee Video ให้ติดตะกร้าในแอปแทน ไม่ต้องใช้ลิงก์นี้':shopLink()?'ใช้ลิงก์ได้ จะอยู่ในแคปชัน Facebook / YouTube เท่านั้น เพราะ TikTok และ Shopee ไม่ให้ชวนออกนอกแอป':'ลิงก์นี้ไม่ใช่ลิงก์ Shopee ไทย ต้องขึ้นต้นด้วย https:// และเป็น shopee.co.th หรือ shope.ee';
 }
@@ -763,10 +764,11 @@ function thumbs(){
 
 /* ---------- ตัวเชื่อม Shopee ---------- */
 let conn=null;try{conn=JSON.parse(localStorage.getItem('clipmaker-conn'))}catch{}
-const WHY={KEY:'รหัสเชื่อมต่อไม่ถูกต้อง',SETUP:'ยังไม่ได้ใส่ APP_ID หรือ APP_SECRET ใน Apps Script',10020:'App ID หรือ Secret ไม่ถูกต้อง',10030:'ดึงข้อมูลถี่เกินไป รอสักครู่แล้วลองใหม่',10035:'บัญชีนี้ยังไม่ได้รับสิทธิ์ Open API ต้องขอจาก Shopee Affiliate ก่อน'};
+const sh=()=>!!conn&&conn.sh!==false,tgOn=()=>!!conn&&!!conn.tg;
+const WHY={TG_SETUP:'ยังไม่ได้ใส่ TG_TOKEN ใน Apps Script',TG_TOKEN:'รหัสบอต Telegram ไม่ถูกต้อง',TG_BIND:'ยังไม่ได้ส่งรหัสผูกให้บอต หรือยังไม่ได้รันฟังก์ชัน telegram',TG_BUSY:'บอตนี้ถูกโปรแกรมอื่นใช้อยู่ ให้สร้างบอตใหม่',ACTION:'ตัวเชื่อมเป็นรุ่นเก่า คัดลอกโค้ดใหม่ไปวางแล้วทำให้ใช้งานได้อีกครั้ง',KEY:'รหัสเชื่อมต่อไม่ถูกต้อง',SETUP:'ยังไม่ได้ใส่ APP_ID หรือ APP_SECRET ใน Apps Script',10020:'App ID หรือ Secret ไม่ถูกต้อง',10030:'ดึงข้อมูลถี่เกินไป รอสักครู่แล้วลองใหม่',10035:'บัญชีนี้ยังไม่ได้รับสิทธิ์ Open API ต้องขอจาก Shopee Affiliate ก่อน'};
 async function api(action,o={},c=conn){
   if(!c)throw Error('ยังไม่ได้เชื่อมต่อ Shopee');
-  let j;try{const t=await fetch(c.u,{method:'POST',body:JSON.stringify({...o,action,key:c.k}),signal:AbortSignal.timeout(45000)});j=await t.json()}
+  let j;try{const t=await fetch(c.u,{method:'POST',body:JSON.stringify({...o,action,key:c.k}),signal:AbortSignal.timeout(action==='tgSend'?240000:45000)});j=await t.json()}
   catch{throw Error('ติดต่อตัวเชื่อมไม่ได้ ตรวจ URL และตั้งผู้มีสิทธิ์เข้าถึงเป็น “ทุกคน”')}
   if(j.error)throw Error(WHY[j.code]||j.error);return j.data;
 }
@@ -828,9 +830,9 @@ function card(o){
   return w;
 }
 function drawProds(){
-  $('find').hidden=cat!==1||!conn;$('more').hidden=cat!==1||!found.more;$('addNew').hidden=$('many').hidden=cat!==0||!mine.length;$('seen').hidden=cat!==0||!clips.length;$('seen').textContent=`คลิปรอบนี้ (${clips.length})`;drawHist();if(cat===0)$('findMsg').textContent='';
+  $('find').hidden=cat!==1||!sh();$('more').hidden=cat!==1||!found.more;$('addNew').hidden=$('many').hidden=cat!==0||!mine.length;$('seen').hidden=cat!==0||!clips.length;$('seen').textContent=`คลิปรอบนี้ (${clips.length})`;drawHist();if(cat===0)$('findMsg').textContent='';
   const l=cat?found:mine;if(l.length){$('prods').style.display='';$('prods').replaceChildren(...l.map(card));return}
-  $('prods').style.display='block';if(cat&&conn){$('prods').replaceChildren();return}
+  $('prods').style.display='block';if(cat&&sh()){$('prods').replaceChildren();return}
   const e=mk('div','empty'),a=mk('button','btn solid',cat?'ตั้งค่าการเชื่อมต่อ':'เพิ่มสินค้าแรก');
   e.append(mk('p','',cat?'เชื่อมต่อแล้วจะค้นสินค้าจริง เห็นค่านายหน้า และได้ลิงก์ของคุณทันที':'ยังไม่มีสินค้า ใส่ชื่อ ราคา และรูปของคุณเองได้เลย ไม่ต้องรอเชื่อมต่อ'),a);
   a.onclick=cat?openConn:newItem;$('prods').replaceChildren(e);
@@ -855,7 +857,7 @@ function fill(o){
   $('cP').value=o.price||'';$('cR').value=o.rate||'';calc();facts();return change?loadPics(o):Promise.resolve();
 }
 async function fresh(o){
-  if(!conn||!o.shopId||o.at===day())return false;
+  if(!sh()||!o.shopId||o.at===day())return false;
   try{const x=await api('item',{id:o.id,shopId:o.shopId});if(!x)return false;Object.assign(o,{price:x.price,rate:x.rate,sales:x.sales,star:x.star,at:day()});saveMine();drawProds();drawIncome();return true}catch{return false}
 }
 async function choose(o){
@@ -881,7 +883,7 @@ function unpick(){pick=null;facts();$('cP').value=$('cR').value='';calc();drawPr
 
 /* ยอดจริง */
 $('rGo').onclick=async()=>{
-  if(!conn){openConn();return}const m=$('rMsg');m.textContent='กำลังดึงยอด…';$('rGo').disabled=true;
+  if(!sh()){openConn();return}const m=$('rMsg');m.textContent='กำลังดึงยอด…';$('rGo').disabled=true;
   try{const d=await api('report',{days:+$('rd').value}),g=k=>d.sum[k]||{amt:0,n:0},tile=(t,a,n)=>{const e=mk('div');e.append(mk('small','',t),mk('b','',baht(Math.floor(a*100)/100)+' บาท'),mk('small','',baht(n)+' ชิ้น'));return e};
     $('rSum').hidden=false;$('rSum').replaceChildren(tile('สำเร็จแล้ว',g('COMPLETED').amt,g('COMPLETED').n),tile('รอดำเนินการ',g('PENDING').amt+g('UNPAID').amt,g('PENDING').n+g('UNPAID').n),tile('ยกเลิก',g('CANCELLED').amt,g('CANCELLED').n));
     const tb=(h,l)=>{const t=mk('table'),r=(c,x)=>{const e=mk('tr');x.forEach(v=>e.append(mk(c,'',v)));return e};t.append(r('th',[h,'ชิ้น','สำเร็จ','รอ']),...l.map(x=>r('td',[x.name,baht(x.n),baht(Math.floor(x.done*100)/100),baht(Math.floor(x.wait*100)/100)])));return t};
@@ -892,7 +894,7 @@ $('rGo').onclick=async()=>{
 
 /* ตั้งค่าการเชื่อมต่อ */
 let gs='';
-function connUI(){$('connOpen').textContent=conn?'เชื่อมต่อแล้ว':'เชื่อมต่อ Shopee';$('cOff').hidden=!conn;$('rMsg').textContent=conn?'':'เชื่อมต่อ Shopee ก่อน แล้วจะเห็นยอดสั่งซื้อและค่านายหน้าจริง';$('rGo').textContent=conn?'ดึงยอด':'เชื่อมต่อ';$('rd').hidden=!conn;if(!conn){$('rSum').hidden=true;$('rTbl').replaceChildren()}drawProds();shopUI()}
+function connUI(){$('connOpen').textContent=conn?'เชื่อมต่อแล้ว':'เชื่อมต่อ';$('cOff').hidden=!conn;$('rMsg').textContent=sh()?'':'เชื่อมต่อ Shopee ก่อน แล้วจะเห็นยอดสั่งซื้อและค่านายหน้าจริง';$('rGo').textContent=sh()?'ดึงยอด':'เชื่อมต่อ';$('rd').hidden=!sh();if(!sh()){$('rSum').hidden=true;$('rTbl').replaceChildren()}drawProds();shopUI()}
 function openConn(){$('cu').value=conn?conn.u:'';$('ck').value='';$('ck').placeholder=conn?'บันทึกไว้แล้ว เว้นว่างถ้าไม่เปลี่ยน':'';$('cMsg').textContent='';$('conn').showModal();if(!gs)fetch('connector.gs').then(r=>r.ok?r.text():'').then(t=>gs=t).catch(()=>{})}
 $('connOpen').onclick=openConn;$('cClose').onclick=()=>$('conn').close();
 $('gsCopy').onclick=async()=>{try{if(!gs)throw 0;await navigator.clipboard.writeText(gs);$('gsCopy').textContent='คัดลอกแล้ว'}catch{$('cMsg').textContent='คัดลอกไม่ได้ ลองโหลดหน้าใหม่'}};
@@ -901,7 +903,7 @@ $('cSave').onclick=async()=>{
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){m.textContent='URL ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec';return}
   if(!k){m.textContent='ใส่รหัสเชื่อมต่อก่อน';return}
   m.textContent='กำลังทดสอบ…';$('cSave').disabled=true;
-  try{await api('ping',{},{u,k});conn={u,k};try{localStorage.setItem('clipmaker-conn',JSON.stringify(conn))}catch{}m.textContent='เชื่อมต่อสำเร็จ';$('ck').value='';connUI()}catch(e){m.textContent='ยังไม่สำเร็จ: '+e.message}
+  try{const d=await api('ping',{},{u,k}),say=(n,on,e)=>`${n}: ${on?'พร้อมใช้':e?WHY[e]||'ยังใช้ไม่ได้':'ยังไม่ได้ตั้งค่า'}`;conn={u,k,tg:!!d.tg,sh:!!d.sh};try{localStorage.setItem('clipmaker-conn',JSON.stringify(conn))}catch{}m.textContent=`เชื่อมต่อสำเร็จ ${say('Telegram',d.tg,d.tgErr)} / ${say('Shopee',d.sh,d.shErr)}`;$('ck').value='';connUI()}catch(e){m.textContent='ยังไม่สำเร็จ: '+e.message}
   $('cSave').disabled=false;
 };
 $('cOff').onclick=()=>{if(!confirm('ยกเลิกการเชื่อมต่อในเครื่องนี้?'))return;conn=null;found=[];try{localStorage.removeItem('clipmaker-conn')}catch{}connUI();openConnMsg()};
@@ -986,7 +988,7 @@ $('share').onclick=async()=>{
   const c=cur;try{navigator.clipboard.writeText($('cap').value).then(()=>$('copy').textContent='คัดลอกแล้ว',()=>{})}catch{}
   try{await navigator.share({files:[c.f]});c.saved=true;$('fmt').textContent='วางแคปชันในแอปได้เลย โพสต์เสร็จแล้วกลับมากดบันทึกช่องที่โพสต์'}catch(e){if(e.name!=='AbortError')$('fmt').textContent='แชร์ไม่สำเร็จ ใช้ปุ่มบันทึกเป็นไฟล์แทน'}};
 $('dl').addEventListener('click',()=>{if(cur)cur.saved=true});
-addEventListener('beforeunload',e=>{if(clips.some(c=>!c.saved))e.preventDefault()});
+addEventListener('beforeunload',e=>{if(clips.some(c=>!c.saved&&!c.tg))e.preventDefault()});
 $('make').onclick=()=>make();
 async function make(ok){
   if(mic){$('msg').textContent='กดหยุดอัดเสียงก่อน';return}
@@ -1022,16 +1024,47 @@ async function record(){
   keep();made.push({k:clipKey(),d:day()});made=made.slice(-200);try{localStorage.setItem('clipmaker-made',JSON.stringify(made))}catch{}
   const p0=plat,caps=[],st=[];PLATS.forEach((_,i)=>{plat=i;caps.push(caption());st.push(steps())});plat=p0;
   const name=(val('name').replace(/[\\/:*?"<>|]/g,'')||'clip')+'-'+new Date().toLocaleTimeString('sv').replace(/:/g,'')+(mp4?'.mp4':'.webm');
-  const c={c:Date.now(),id:pick.id,n:val('name'),h:val('hook'),caps,steps:st,mp4,f:new File([blob],name,{type:blob.type}),u:URL.createObjectURL(blob),saved:false};
-  clips.unshift(c);for(let i=clips.length-1;clips.length>10&&i>0;i--)if(clips[i].saved){URL.revokeObjectURL(clips[i].u);clips.splice(i,1)}
+  const c={c:Date.now(),id:pick.id,n:val('name'),h:val('hook'),caps,steps:st,mp4,price:price()?baht(price()):'',f:new File([blob],name,{type:blob.type}),u:URL.createObjectURL(blob),saved:false};
+  clips.unshift(c);for(let i=clips.length-1;clips.length>10&&i>0;i--)if(clips[i].saved||clips[i].tg){URL.revokeObjectURL(clips[i].u);clips.splice(i,1)}
   safeUI();drawProds();return c;
 }
 function openClip(c){
   cur=c;$('out').src=$('dl').href=c.u;$('dl').download=c.f.name;drawCap();drawPosts();
   $('fmt').textContent=`วันนี้ทำแล้ว ${today()} คลิป ${c.mp4?'MP4':'WebM'} 1080×1920 ขนาด ${(c.f.size/1048576).toFixed(1)} MB${c.mp4?'':' ถ้าแอปไม่รับไฟล์นี้ ให้เปิดโปรแกรมด้วย Chrome หรือ Edge รุ่นล่าสุดเพื่อได้ MP4'}`;
   const can=canShare([c.f]);$('share').hidden=!can;$('dl').textContent=can?'บันทึกเป็นไฟล์':'บันทึกคลิป';$('dl').classList.toggle('alt',can);
-  $('done').showModal();
+  tgUI();$('done').showModal();
 }
+
+/* ---------- ส่งให้อนุมัติใน Telegram ---------- */
+const TGS={wait:'รออนุมัติใน Telegram',ok:'อนุมัติแล้ว',no:'ไม่เอา'};
+const b64f=f=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.onerror=()=>j(Error('อ่านไฟล์ไม่ได้'));x.readAsDataURL(f)});
+async function tgSend(c){
+  if(c.tg)return;
+  if(!/^(video\/mp4|image\/jpeg)$/.test(c.f.type))throw Error('Telegram รับเฉพาะ MP4 เปิดโปรแกรมด้วย Chrome หรือ Edge');
+  if(c.f.size>34e6)throw Error('ไฟล์ใหญ่เกินไปสำหรับส่ง Telegram');
+  const d=await api('tgSend',{c:c.c,n:c.n,h:c.h,i:c.id,price:c.price,caps:c.caps,mime:c.f.type,data:await b64f(c.f)});c.tg=d.s;
+}
+/* รับผลอนุมัติและช่องที่กดว่าโพสต์แล้วกลับมา */
+async function tgSync(){
+  if(!tgOn())return;const l=await api('tgList');
+  l.forEach(j=>{const c=clips.find(x=>x.c===j.c);if(c)c.tg=j.s;
+    posts=posts.filter(x=>!(x.c===j.c&&x.t&&!j.p[APPS.indexOf(x.a)]));
+    for(const k in j.p)if(!posts.some(x=>x.c===j.c&&x.a===APPS[k]))posts.push({c:j.c,id:j.i,n:j.n,h:j.h,a:APPS[k],d:j.p[k],t:1})});
+  posts.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);savePosts();drawProds();
+}
+async function tgMany(l,say){
+  let n=0;for(const c of l){say(`กำลังส่ง ${n+1} จาก ${l.length} เข้า Telegram…`);try{await tgSend(c);n++}catch(e){return `ส่งเข้า Telegram แล้ว ${n} จาก ${l.length} หยุดเพราะ ${e.message}`}}
+  return `ส่งเข้า Telegram แล้ว ${n} งาน กดอนุมัติในแชตได้เลย`;
+}
+const tgUI=()=>{$('tgS').hidden=!tgOn();$('tgS').disabled=!!cur.tg;$('tgS').textContent=cur.tg?TGS[cur.tg]:'ส่งไป Telegram ให้อนุมัติ'};
+$('tgS').onclick=async()=>{const c=cur,b=$('tgS');b.disabled=true;b.textContent='กำลังส่ง…';let e='';try{await tgSend(c)}catch(x){e=x.message}if(cur===c){tgUI();if(e)$('fmt').textContent='ส่งไม่สำเร็จ: '+e}};
+$('tgAll').onclick=async()=>{$('tgAll').disabled=true;const m=await tgMany(clips.filter(c=>!c.tg).reverse(),t=>$('cHint').textContent=t);$('tgAll').disabled=false;$('cHint').textContent=m;openClips()};
+$('pTg').onclick=async()=>{
+  if(posterBad())return;keep();const b=$('pTg');b.disabled=true;$('pMsg').textContent='กำลังส่ง…';
+  const p0=plat,h=val('pH')||val('name'),caps=PLATS.map((_,i)=>posterCap(i)),f=posterFile();plat=p0;
+  try{await tgSend({c:Date.now(),id:pick.id,n:val('name'),h,price:price()?baht(price()):'',caps,f});$('pMsg').textContent='ส่งเข้า Telegram แล้ว กดอนุมัติในแชตได้เลย'}catch(e){$('pMsg').textContent='ส่งไม่สำเร็จ: '+e.message}
+  b.disabled=false;
+};
 
 /* ---------- ภาพโฆษณา ---------- */
 const PSIZE=[{n:'โพสต์ 4:5',h:1350},{n:'จัตุรัส',h:1080},{n:'ปกคลิป 9:16',h:1920}];
@@ -1091,7 +1124,7 @@ const headRisk=()=>{const z=val('pH').split(val('name')).join(' ').toLowerCase()
 const posterBad=()=>{const h=headRisk();return [...(h?[h]:[]),...audit()].find(x=>x.b)};
 function drawPoster(all=true){
   paintPoster($('pv'),pL);if(all)document.querySelectorAll('#pL canvas').forEach((c,i)=>{c.width=216;paintPoster(c,i)});
-  const b=posterBad();$('pMsg').textContent=b?`แก้ก่อนบันทึก: ${b.t} ${b.w}`:'ตรวจให้ภาพ ราคา และข้อความตรงกับสินค้าจริงก่อนโพสต์';$('pSave').disabled=!!b;$('pPic').hidden=media.length<2;
+  const b=posterBad();$('pMsg').textContent=b?`แก้ก่อนบันทึก: ${b.t} ${b.w}`:'ตรวจให้ภาพ ราคา และข้อความตรงกับสินค้าจริงก่อนโพสต์';$('pSave').disabled=!!b;$('pTg').disabled=!!b;$('pTg').hidden=!tgOn();$('pPic').hidden=media.length<2;
 }
 $('pOpen').onclick=async()=>{
   const why=!media.length?'ใส่รูปสินค้าก่อน':!val('name')?'ใส่ชื่อสินค้าก่อน':'';if(why){$('pOpen').textContent=why;setTimeout(()=>$('pOpen').textContent='สร้างภาพโฆษณา',1800);return}
@@ -1103,12 +1136,12 @@ $('pOpen').onclick=async()=>{
 $('pH').oninput=()=>drawPoster();$('pClose').onclick=()=>$('poster').close();
 $('pHn').onclick=()=>{const l=heads();pHi=(pHi+1)%l.length;$('pH').value=l[pHi];drawPoster()};
 $('pPic').onclick=()=>{pI=(pI+1)%media.length;drawPoster()};
-function posterCap(){const p0=plat;plat=2;const l=caption().split('\n');plat=p0;if(val('hook'))l[0]=val('pH')||val('name');else l.unshift(val('pH')||val('name'));return l.join('\n')}
+function posterCap(i=2){const p0=plat;plat=i;const l=caption().split('\n');plat=p0;if(val('hook'))l[0]=val('pH')||val('name');else l.unshift(val('pH')||val('name'));return l.join('\n')}
 $('pCap').onclick=async()=>{const t=posterCap();try{await navigator.clipboard.writeText(t);$('pCap').textContent='คัดลอกแล้ว'}catch{$('pMsg').textContent='คัดลอกไม่ได้ ลองกดอีกครั้ง'}};
+/* แปลงแบบทันที เพื่อให้ iPad ยังยอมเปิดหน้าแชร์ */
+function posterFile(){const d=atob($('pv').toDataURL('image/jpeg',.93).split(',')[1]);return new File([Uint8Array.from(d,c=>c.charCodeAt(0))],(val('name').replace(/[\\/:*?"<>|]/g,'')||'ad')+'-'+(pL+1)+'-1080x'+PSIZE[pS].h+'.jpg',{type:'image/jpeg'})}
 $('pSave').onclick=()=>{
-  if(posterBad())return;keep();
-  /* แปลงแบบทันที เพื่อให้ iPad ยังยอมเปิดหน้าแชร์ */
-  const d=atob($('pv').toDataURL('image/jpeg',.93).split(',')[1]),f=new File([Uint8Array.from(d,c=>c.charCodeAt(0))],(val('name').replace(/[\\/:*?"<>|]/g,'')||'ad')+'-'+(pL+1)+'-1080x'+PSIZE[pS].h+'.jpg',{type:'image/jpeg'});
+  if(posterBad())return;keep();const f=posterFile();
   if(canShare([f])){navigator.share({files:[f]}).then(()=>$('pMsg').textContent='ส่งภาพแล้ว อย่าลืมคัดลอกแคปชันไปวางด้วย',e=>{if(e.name!=='AbortError')$('pMsg').textContent='แชร์ไม่สำเร็จ ลองกดอีกครั้ง'});return}
   const a=mk('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);$('pMsg').textContent='บันทึกภาพแล้ว อยู่ในโฟลเดอร์ดาวน์โหลด';
 };
@@ -1121,7 +1154,7 @@ function drawBatch(){
     i.onchange=()=>{i.checked?sel.add(o):sel.delete(o);drawBatch();$('bL').querySelectorAll('input')[mine.indexOf(o)].focus()};lb.append(i);if(o.th){const im=mk('img');im.src=o.th;im.alt='';lb.append(im)}
     t.append(mk('b','',o.n),mk('small','',why||[o.price?`ราคา ${baht(o.price)} บาท`:'ไม่ใส่ราคา',p?`โพสต์ล่าสุด ${p.a} ${thai(p.d)}`:'ยังไม่เคยโพสต์'].join('  ')));lb.append(t);l.append(lb);
     if(why){const b=mk('button','btn','ไปเติม');b.onclick=()=>{$('batch').close();choose(o)};l.append(b)}return l}));
-  $('bGo').textContent=sel.size?`สร้าง ${sel.size} คลิป`:'เลือกสินค้าก่อน';$('bGo').disabled=!sel.size;
+  $('bTgL').hidden=!tgOn();$('bGo').textContent=sel.size?`สร้าง ${sel.size} คลิป`:'เลือกสินค้าก่อน';$('bGo').disabled=!sel.size;
   $('bMsg').textContent=[sel.size?`ใช้เวลาราว ${Math.max(1,Math.ceil(sel.size*14*SPEEDS[speed].v/60))} นาที ระหว่างนี้เปิดหน้านี้ค้างไว้ และเช็กราคาให้ตรงก่อนเริ่ม`:'',today()+sel.size>5?`วันนี้จะครบ ${today()+sel.size} คลิป เก็บบางส่วนไว้โพสต์พรุ่งนี้จะปลอดภัยกว่า`:''].filter(Boolean).join(' ');
 }
 $('many').onclick=()=>{
@@ -1152,13 +1185,14 @@ $('bGo').onclick=async()=>{
   if(back&&mine.includes(back))await fill(back);
   drawProds();thumbs();refresh();setTab('pick');
   $('cHint').textContent=[`ได้ ${n} จาก ${l.length} คลิป`,end,skip.length?'ข้าม '+skip.join(' / '):''].filter(Boolean).join(' ');openClips();
+  if(n&&tgOn()&&$('bTg').checked){const h=$('cHint').textContent;$('tgAll').disabled=true;const m=await tgMany(clips.slice(0,n).reverse(),t=>$('cHint').textContent=h+' '+t);$('tgAll').disabled=false;$('cHint').textContent=h+' '+m;openClips()}
 };
 function openClips(){
   $('cL').replaceChildren(...clips.map(c=>{const l=mk('li'),d=mk('div'),b=mk('button','btn','ดูและโพสต์'),p=posts.filter(x=>x.c===c.c).map(x=>x.a),o=mine.find(m=>m.id===c.id);
-    if(o&&o.th){const im=mk('img');im.src=o.th;im.alt='';l.append(im)}d.append(mk('b','',c.n),mk('small','',c.h),mk('small','',p.length?'โพสต์แล้ว: '+p.join(', '):c.saved?'บันทึกแล้ว ยังไม่ได้โพสต์':'ยังไม่ได้บันทึก'));b.onclick=()=>openClip(c);l.append(d,b);return l}));
-  $('cAll').hidden=!clips.length;$('cAll').textContent=`บันทึกทั้งหมด ${clips.length} คลิป`;if(!$('clips').open)$('clips').showModal();
+    if(o&&o.th){const im=mk('img');im.src=o.th;im.alt='';l.append(im)}d.append(mk('b','',c.n),mk('small','',c.h),mk('small','',p.length?'โพสต์แล้ว: '+p.join(', '):c.tg?TGS[c.tg]:c.saved?'บันทึกแล้ว ยังไม่ได้โพสต์':'ยังไม่ได้บันทึก'));b.onclick=()=>openClip(c);l.append(d,b);return l}));
+  $('cAll').hidden=!clips.length;$('cAll').textContent=`บันทึกทั้งหมด ${clips.length} คลิป`;const w=clips.filter(c=>!c.tg).length;$('tgAll').hidden=!tgOn()||!w;$('tgAll').textContent=`ส่ง ${w} คลิปไป Telegram`;if(!$('clips').open)$('clips').showModal();
 }
-$('seen').onclick=()=>{$('cHint').textContent='คลิปอยู่จนกว่าจะปิดหน้านี้ บันทึกลงเครื่องก่อนปิด';openClips()};
+$('seen').onclick=()=>{$('cHint').textContent='คลิปอยู่จนกว่าจะปิดหน้านี้ บันทึกลงเครื่องก่อนปิด';openClips();if(clips.some(c=>c.tg))tgSync().then(()=>$('clips').open&&openClips()).catch(()=>{})};
 $('clClose').onclick=()=>$('clips').close();
 $('cAll').onclick=async()=>{
   const f=clips.map(c=>c.f);
@@ -1191,7 +1225,7 @@ async function derive(e,p){
 }
 async function opens(k){try{return !!k&&b64(await crypto.subtle.digest('SHA-256',unb(k)))===LOCK.v}catch{return false}}
 const KEY='clipmaker-key';
-function unlock(){document.body.classList.remove('locked');$('lock').hidden=!LOCK.v;$('gP').value='';$('gP').type='password';$('gS').checked=false;$('gHint').textContent='';$('gateMsg').textContent=''}
+function unlock(){setTimeout(()=>tgSync().catch(()=>{}),0);document.body.classList.remove('locked');$('lock').hidden=!LOCK.v;$('gP').value='';$('gP').type='password';$('gS').checked=false;$('gHint').textContent='';$('gateMsg').textContent=''}
 async function checkLock(){
   if(!LOCK.v)return unlock();
   let k='';try{k=sessionStorage.getItem(KEY)||localStorage.getItem(KEY)}catch{}

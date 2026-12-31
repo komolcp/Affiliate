@@ -1,10 +1,12 @@
 /**
- * ตัวเชื่อมป้ายยากับ Shopee Affiliate Open API (ประเทศไทย)
+ * ตัวเชื่อมป้ายยากับ Telegram และ Shopee Affiliate Open API (ประเทศไทย)
  * วางใน script.google.com ของคุณเอง
  *
- * ห้ามพิมพ์ App ID หรือ Secret ลงในไฟล์นี้
- * ให้ใส่ที่ การตั้งค่าโปรเจ็กต์ > คุณสมบัติของสคริปต์ ชื่อ APP_ID และ APP_SECRET
- * แล้วรันฟังก์ชัน setup หนึ่งครั้งเพื่อรับรหัสเชื่อมต่อ
+ * ห้ามพิมพ์รหัสใด ๆ ลงในไฟล์นี้
+ * ให้ใส่ที่ การตั้งค่าโปรเจ็กต์ > คุณสมบัติของสคริปต์
+ *   TG_TOKEN              รหัสบอตจาก @BotFather (ใช้บอตใหม่ ห้ามใช้ร่วมกับโปรแกรมอื่น)
+ *   APP_ID, APP_SECRET    จาก Shopee Affiliate ถ้ามี
+ * 1) รัน setup  2) ส่งรหัสผูก 8 หลักให้บอตใน Telegram  3) รัน telegram
  */
 var ENDPOINT = 'https://open-api.affiliate.shopee.co.th/graphql';
 
@@ -12,7 +14,28 @@ function setup() {
   var p = PropertiesService.getScriptProperties();
   if (!p.getProperty('KEY')) p.setProperty('KEY', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
   Logger.log('รหัสเชื่อมต่อ: ' + p.getProperty('KEY'));
-  Logger.log(p.getProperty('APP_ID') && p.getProperty('APP_SECRET') ? 'พบ APP_ID และ APP_SECRET แล้ว' : 'ยังไม่ได้ใส่ APP_ID หรือ APP_SECRET');
+  if (!p.getProperty('TG_BIND')) p.setProperty('TG_BIND', String(parseInt(hash_(Utilities.getUuid()).slice(0, 12), 16) % 90000000 + 10000000));
+  Logger.log('รหัสผูก Telegram (ส่งให้บอตของคุณ แล้วรัน telegram): ' + p.getProperty('TG_BIND'));
+  Logger.log('Telegram: ' + (p.getProperty('TG_TOKEN') ? 'พบ TG_TOKEN แล้ว' : 'ยังไม่ได้ใส่ TG_TOKEN'));
+  Logger.log('Shopee: ' + (p.getProperty('APP_ID') && p.getProperty('APP_SECRET') ? 'พบ APP_ID และ APP_SECRET แล้ว' : 'ยังไม่ได้ใส่ ใช้ Telegram ก่อนได้'));
+}
+
+/** รันหลังส่งรหัสผูกให้บอตแล้ว จะผูกกับแชตของคุณและเริ่มตรวจปุ่มอนุมัติทุก 1 นาที */
+function telegram() {
+  var p = PropertiesService.getScriptProperties(), code = p.getProperty('TG_BIND'), who = null;
+  if (!code) fail_('รัน setup ก่อน', 'TG_SETUP');
+  tg_('getUpdates', { timeout: 0, allowed_updates: ['message', 'callback_query'] }).forEach(function (u) {
+    var m = u.message;
+    if (m && m.chat.type === 'private' && String(m.text || '').trim() === code) who = m.from;
+    p.setProperty('TG_OFF', String(u.update_id + 1));
+  });
+  if (!who) {
+    if (p.getProperty('TG_CHAT')) Logger.log('ผูกไว้แล้ว ถ้าจะเปลี่ยนคน ให้ส่งรหัสผูกอีกครั้งแล้วรันใหม่');
+    else fail_('ยังไม่พบรหัสผูก เปิดบอตใน Telegram กด Start แล้วส่งรหัส 8 หลักจาก setup จากนั้นรันใหม่', 'TG_SETUP');
+  } else p.setProperty('TG_CHAT', String(who.id));
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'poll'; })) ScriptApp.newTrigger('poll').timeBased().everyMinutes(1).create();
+  tg_('sendMessage', { chat_id: p.getProperty('TG_CHAT'), text: 'เชื่อมต่อป้ายยาแล้ว งานใหม่จะส่งมาที่นี่ให้คุณอนุมัติ' });
+  Logger.log('ผูก Telegram สำเร็จ' + (who ? ' กับ ' + who.first_name : ''));
 }
 
 function doGet() { return out_({ ok: true }); }
@@ -21,7 +44,7 @@ function doPost(e) {
   try {
     var q = JSON.parse(e.postData.contents), key = PropertiesService.getScriptProperties().getProperty('KEY');
     if (!key || typeof q.key !== 'string' || hash_(q.key) !== hash_(key)) return out_({ error: 'รหัสเชื่อมต่อไม่ถูกต้อง', code: 'KEY' });
-    var f = { ping: ping_, search: search_, item: item_, link: link_, report: report_ }[q.action];
+    var f = { ping: ping_, search: search_, item: item_, link: link_, report: report_, tgSend: tgSend_, tgList: tgList_ }[q.action];
     if (!f) return out_({ error: 'ไม่รู้จักคำสั่งนี้', code: 'ACTION' });
     return out_({ data: f(q) });
   } catch (x) {
@@ -66,7 +89,12 @@ function clean_(n) {
   };
 }
 
-function ping_() { call_('query{productOfferV2(page:1,limit:1){nodes{itemId}}}'); return { ok: true }; }
+function ping_() {
+  var p = PropertiesService.getScriptProperties(), r = { tg: false, sh: false };
+  if (p.getProperty('TG_TOKEN')) try { tg_('getMe', {}); r.tg = !!p.getProperty('TG_CHAT'); if (!r.tg) r.tgErr = 'TG_BIND'; } catch (x) { r.tgErr = x.code || 'TG'; }
+  if (p.getProperty('APP_ID')) try { call_('query{productOfferV2(page:1,limit:1){nodes{itemId}}}'); r.sh = true; } catch (x) { r.shErr = x.code || 'API'; }
+  return r;
+}
 
 function search_(q) {
   var word = String(q.keyword || '').trim().slice(0, 100), sort = [1, 2, 5].indexOf(q.sort) < 0 ? 2 : q.sort, page = Math.min(50, Math.max(1, Math.floor(q.page) || 1));
@@ -116,4 +144,84 @@ function report_(q) {
   var r = { days: days, at: now, sum: sum, items: top(items), subs: top(subs), partial: !full };
   try { cache.put(ck, JSON.stringify(r), 300); } catch (x) {}
   return r;
+}
+
+/* ---------- Telegram: ส่งงานให้อนุมัติ ---------- */
+var APPS = ['TikTok', 'Shopee Video', 'Facebook', 'YouTube'];
+
+function tg_(method, data) {
+  var token = (PropertiesService.getScriptProperties().getProperty('TG_TOKEN') || '').trim(), files = false, r, j;
+  if (!token) fail_('ยังไม่ได้ใส่ TG_TOKEN', 'TG_SETUP');
+  Object.keys(data).forEach(function (k) { if (data[k] && data[k].getBytes) files = true; });
+  try {
+    r = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/' + method, files ? { method: 'post', payload: data, muteHttpExceptions: true }
+      : { method: 'post', contentType: 'application/json', payload: JSON.stringify(data), muteHttpExceptions: true });
+    j = JSON.parse(r.getContentText());
+  } catch (x) { fail_('ติดต่อ Telegram ไม่ได้ ลองใหม่อีกครั้ง', 'TG'); } /* ไม่ส่งข้อความเดิมต่อ เพราะอาจมีรหัสบอตอยู่ใน URL */
+  if (!j.ok) fail_('Telegram: ' + j.description, j.error_code === 401 || j.error_code === 404 ? 'TG_TOKEN' : j.error_code === 409 ? 'TG_BUSY' : 'TG');
+  return j.result;
+}
+
+function keys_(id, t) {
+  var b = function (s, d) { return { text: s, callback_data: d + ':' + id }; }, a = function (i) { return { text: (t.p[i] ? '✓ โพสต์แล้ว ' : 'โพสต์แล้ว ') + APPS[i], callback_data: 'p:' + id + ':' + i }; };
+  return { inline_keyboard: t.s === 'wait' ? [[b('✅ อนุมัติ', 'ok'), b('❌ ไม่เอา', 'no')]] : t.s === 'no' ? [[b('ไม่เอาแล้ว กดเพื่ออนุมัติแทน', 'ok')]] : [[a(0), a(1)], [a(2), a(3)], [b('ยกเลิกอนุมัติ', 'no')]] };
+}
+
+function jobs_() {
+  var p = PropertiesService.getScriptProperties(), all = p.getProperties(), o = {}, old = Date.now() - 14 * 864e5;
+  Object.keys(all).forEach(function (k) { if (k.indexOf('Q_') === 0) { var t = JSON.parse(all[k]); if (t.d < old) p.deleteProperty(k); else o[k.slice(2)] = t; } });
+  return o;
+}
+
+function tgSend_(q) {
+  var p = PropertiesService.getScriptProperties(), chat = p.getProperty('TG_CHAT'), id = String(q.c), cut = function (s, n) { return String(s || '').slice(0, n); };
+  if (!chat) fail_('ยังไม่ได้ผูก Telegram', 'TG_BIND');
+  if (!/^\d{10,16}$/.test(id) || !/^(video\/mp4|image\/jpeg)$/.test(q.mime) || !Array.isArray(q.caps)) fail_('ข้อมูลไม่ครบ', 'INPUT');
+  if (p.getProperty('Q_' + id)) return { s: JSON.parse(p.getProperty('Q_' + id)).s };
+  var video = q.mime === 'video/mp4', t = { n: cut(q.n, 80), h: cut(q.h, 80), i: cut(q.i, 40), s: 'wait', p: {}, d: Date.now(), caps: q.caps.slice(0, 3).map(function (x) { return cut(x, 700); }) };
+  var data = { chat_id: chat, caption: 'รออนุมัติ: ' + t.n + '\n“' + t.h + '”' + (q.price ? '\nราคา ' + cut(q.price, 20) + ' บาท' : '') + '\nเช็กรูป ราคา และข้อความก่อนกด', reply_markup: JSON.stringify(keys_(id, t)) };
+  data[video ? 'video' : 'photo'] = Utilities.newBlob(Utilities.base64Decode(q.data), q.mime, video ? 'clip.mp4' : 'ad.jpg');
+  if (video) { data.supports_streaming = 'true'; data.width = '1080'; data.height = '1920'; }
+  t.m = tg_(video ? 'sendVideo' : 'sendPhoto', data).message_id;
+  p.setProperty('Q_' + id, JSON.stringify(t));
+  return { s: 'wait' };
+}
+
+function tgList_() {
+  poll();
+  var o = jobs_();
+  return Object.keys(o).map(function (k) { var t = o[k]; return { c: Number(k), n: t.n, h: t.h, i: t.i, s: t.s, p: t.p }; });
+}
+
+/** ตรวจว่าคุณกดปุ่มอะไรใน Telegram ทำงานเองทุก 1 นาที */
+function poll() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return;
+  try {
+    var p = PropertiesService.getScriptProperties(), jobs = jobs_(), chat = p.getProperty('TG_CHAT');
+    if (!chat || !Object.keys(jobs).length) return;
+    tg_('getUpdates', { offset: Number(p.getProperty('TG_OFF')) || 0, timeout: 0, allowed_updates: ['message', 'callback_query'] }).forEach(function (u) {
+      p.setProperty('TG_OFF', String(u.update_id + 1));
+      var q = u.callback_query;
+      if (q && String(q.from.id) === chat) try { press_(p, chat, q, jobs); } catch (x) { Logger.log(x.message); }
+    });
+  } finally { lock.releaseLock(); }
+}
+
+function press_(p, chat, q, jobs) {
+  var m = /^(ok|no|p):(\d{10,16})(?::([0-3]))?$/.exec(q.data || ''), t = m && jobs[m[2]];
+  try { tg_('answerCallbackQuery', { callback_query_id: q.id, text: t ? 'บันทึกแล้ว' : 'งานนี้เก่าเกิน 14 วันแล้ว' }); } catch (x) {}
+  if (!t) return;
+  var id = m[2], first = m[1] === 'ok' && t.s !== 'ok';
+  if (m[1] === 'p') {
+    if (t.s !== 'ok' || !m[3]) return;
+    if (t.p[m[3]]) delete t.p[m[3]]; else t.p[m[3]] = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
+  } else t.s = m[1];
+  p.setProperty('Q_' + id, JSON.stringify(t));
+  try { tg_('editMessageReplyMarkup', { chat_id: chat, message_id: t.m, reply_markup: keys_(id, t) }); } catch (x) {}
+  if (!first) return;
+  var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  tg_('sendMessage', { chat_id: chat, reply_to_message_id: t.m, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
+    text: 'อนุมัติแล้ว: ' + esc(t.n) + '\n1. บันทึกไฟล์ด้านบน\n2. แตะแคปชันของแอปที่จะโพสต์เพื่อคัดลอก\n3. โพสต์เสร็จ กดปุ่มช่องที่โพสต์แล้ว\n\n' +
+      t.caps.map(function (c, i) { return '<b>' + ['TikTok', 'Shopee Video', 'Facebook / YouTube'][i] + '</b>\n<pre>' + esc(c) + '</pre>'; }).join('\n') });
 }
